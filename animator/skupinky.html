@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="sk" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skupinky - Medvedí bratia 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        forest: { 50: '#f6f7f4', 100: '#e3e7de', 200: '#c7d0be', 300: '#a3b296', 400: '#7f9471', 500: '#627856', 600: '#4c5f43', 700: '#3d4b37', 800: '#1e3a1e', 900: '#152714' },
+                        earth: { 50: '#faf6f1', 100: '#f0e6d8', 200: '#e1ccb0', 300: '#d1ad82', 400: '#c4925d', 500: '#b87d4a', 600: '#a5663e', 700: '#894f35', 800: '#704231', 900: '#5c382a' },
+                        cream: { 50: '#fdfcf9', 100: '#f9f6ef', 200: '#f3ecdd', 300: '#e9ddc4', 400: '#dcc9a3' }
+                    },
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            overflow-x: hidden;
+        }
+
+        body.loaded {
+            opacity: 1;
+        }
+
+        html {
+            overflow-x: clip;
+        }
+
+        .hero-mini {
+            background-image: linear-gradient(to bottom, rgba(30, 58, 30, 0.85), rgba(30, 58, 30, 0.95)), url('images/hero-bg.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .font-display {
+            font-family: 'Fraunces', serif;
+        }
+
+        /* Scroll reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(36px);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Nav link underline */
+        .nav-link {
+            position: relative;
+            padding-bottom: 2px;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            width: 0;
+            background: #d1ad82;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Hero text */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-title {
+            animation: fadeInDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+        }
+
+        .hero-sub {
+            animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+        }
+
+        /* Hairline gold rule */
+        .hairline {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(209, 173, 130, 0.6), transparent);
+        }
+
+        .hairline-solid {
+            height: 1px;
+            background: rgba(112, 66, 49, 0.12);
+        }
+
+        /* Search input */
+        .search-wrap {
+            position: relative;
+            transition: box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .search-wrap:focus-within {
+            border-color: rgba(209, 173, 130, 0.7);
+            box-shadow: 0 8px 24px rgba(30, 58, 30, 0.08);
+        }
+
+        #search-input::placeholder {
+            color: #a3b296;
+        }
+
+        /* Group card */
+        .group-card {
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            border-top: 5px solid var(--grp-color, #d1ad82);
+        }
+
+        .group-card:hover {
+            border-color: rgba(209, 173, 130, 0.55);
+            box-shadow: 0 16px 32px rgba(30, 58, 30, 0.08);
+        }
+
+        .group-swatch {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--grp-color, #d1ad82);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fraunces', serif;
+            font-weight: 600;
+            font-size: 13px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .group-toggle-icon {
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .group-card.open .group-toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .group-children {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .group-card.open .group-children {
+            max-height: 900px;
+        }
+
+        .child-chip {
+            font-size: 12.5px;
+        }
+
+        .child-dot-g {
+            background: #c4925d;
+        }
+
+        .child-dot-b {
+            background: #627856;
+        }
+
+        .legend-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
+        }
+
+        /* Empty state */
+        #empty-state {
+            display: none;
+        }
+
+        #empty-state.show {
+            display: flex;
+        }
+
+        /* Button */
+        .btn-press {
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+        }
+
+        .btn-press:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+        }
+
+        .btn-press:active {
+            transform: scale(0.97);
+        }
+
+        /* Progress bar */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, #b87d4a, #d1ad82);
+            z-index: 9999;
+            transition: width 0.1s linear;
+        }
+
+        /* Back to top */
+        #back-to-top {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 48px;
+            height: 48px;
+            background: #1e3a1e;
+            color: #e9ddc4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            cursor: pointer;
+            transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s;
+            z-index: 100;
+            box-shadow: 0 4px 16px rgba(30, 58, 30, 0.4);
+        }
+
+        #back-to-top.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #back-to-top:hover {
+            background: #b87d4a;
+            transform: translateY(-4px) scale(1.08);
+        }
+
+        /* Mobile menu slide */
+        #mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
+            opacity: 0;
+        }
+
+        #mobile-menu.open {
+            max-height: 400px;
+            opacity: 1;
+        }
+
+        .ham-line {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background: currentColor;
+            border-radius: 2px;
+            transition: transform 0.3s ease, opacity 0.3s;
+            transform-origin: center;
+        }
+
+        .ham-open .ham-top {
+            transform: translateY(8px) rotate(45deg);
+        }
+
+        .ham-open .ham-mid {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+
+        .ham-open .ham-bot {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
+        /* Social */
+        .social-btn {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, box-shadow 0.2s;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-4px) scale(1.12);
+            box-shadow: 0 8px 20px rgba(184, 125, 74, 0.3);
+        }
+
+        /* Stagger delays */
+        .d0 {
+            transition-delay: 0s
+        }
+
+        .d1 {
+            transition-delay: .1s
+        }
+
+        .d2 {
+            transition-delay: .2s
+        }
+
+        .d3 {
+            transition-delay: .3s
+        }
+
+        .d4 {
+            transition-delay: .4s
+        }
+
+        .d5 {
+            transition-delay: .5s
+        }
+
+        .d6 {
+            transition-delay: .6s
+        }
+    </style>
+</head>
+
+<body class="bg-cream-50 text-forest-900 font-sans antialiased">
+
+    <div id="progress-bar"></div>
+
+    <button id="back-to-top" aria-label="Späť nahor">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7" />
+        </svg>
+    </button>
+
+    <nav
+        class="fixed top-0 left-0 right-0 z-50 bg-forest-800/95 backdrop-blur-sm shadow-lg transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <a href="index.html" class="flex items-center gap-2 group z-50">
+                    <span
+                        class="text-2xl md:text-3xl transition-transform group-hover:rotate-12 duration-300 inline-block">🐻</span>
+                    <span
+                        class="text-lg sm:text-xl md:text-2xl font-bold text-cream-100 group-hover:text-earth-300 transition-colors duration-300">Medvedí
+                        bratia - PT2026</span>
+                </a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html"
+                        class="nav-link text-cream-200 hover:text-earth-300 transition-colors font-medium">Rozcestník</a>
+                    <a href="kontaktovnik.html"
+                        class="nav-link text-cream-200 hover:text-earth-300 transition-colors font-medium">Kontaktovník</a>
+                    <a href="itinerar.html"
+                        class="nav-link text-cream-200 hover:text-earth-300 transition-colors font-medium">Itinerár</a>
+                    <a href="skupinky.html"
+                        class="text-earth-300 font-medium relative pb-1 border-b-2 border-earth-300">Skupinky</a>
+                </div>
+                <button id="mobile-menu-btn"
+                    class="md:hidden text-cream-100 p-2 hover:bg-forest-700 rounded-lg transition-colors z-50 flex flex-col gap-1.5"
+                    aria-label="Menu">
+                    <span class="ham-line ham-top"></span>
+                    <span class="ham-line ham-mid"></span>
+                    <span class="ham-line ham-bot"></span>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="md:hidden bg-forest-800 border-t border-forest-700 overflow-hidden">
+            <div class="px-4 py-4 space-y-2">
+                <a href="index.html"
+                    class="block text-cream-200 hover:text-earth-300 transition-colors font-medium text-lg py-3 border-b border-forest-700/50 hover:pl-2 duration-200">Rozcestník</a>
+                <a href="kontaktovnik.html"
+                    class="block text-cream-200 hover:text-earth-300 transition-colors font-medium text-lg py-3 border-b border-forest-700/50 hover:pl-2 duration-200">Kontaktovník</a>
+                <a href="itinerar.html"
+                    class="block text-cream-200 hover:text-earth-300 transition-colors font-medium text-lg py-3 border-b border-forest-700/50 hover:pl-2 duration-200">Itinerár</a>
+                <a href="skupinky.html"
+                    class="block text-earth-300 font-medium text-lg py-3 border-b border-forest-700/50">Skupinky</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-mini pt-32 pb-16 md:pt-40 md:pb-24 text-center overflow-hidden">
+        <div class="max-w-5xl mx-auto px-4">
+            <span
+                class="hero-sub inline-block text-earth-300 text-xs font-bold uppercase tracking-[0.35em] mb-4">Pridedínsky
+                tábor 2026</span>
+            <h1 class="hero-title font-display text-5xl md:text-6xl font-semibold text-white mb-5 tracking-tight">
+                Skupin<span class="italic" style="color:#d1ad82">ky</span>
+            </h1>
+            <div class="hero-sub flex items-center justify-center gap-3 mb-5">
+                <span class="hairline w-12"></span>
+                <span class="text-earth-300 text-lg">🐻</span>
+                <span class="hairline w-12"></span>
+            </div>
+            <p class="hero-sub font-display italic text-cream-200 text-lg max-w-xl mx-auto opacity-90">
+                "Desať svoriek, jedna rodina. Klikni na svoju a zisti, kto k nej patrí."
+            </p>
+        </div>
+    </header>
+
+    <!-- Search -->
+    <section class="py-10 md:py-12">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="reveal">
+                <div
+                    class="search-wrap bg-white border-2 border-forest-100 rounded-2xl flex items-center gap-3 px-5 py-3.5">
+                    <svg class="w-5 h-5 text-forest-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                    </svg>
+                    <input id="search-input" type="text" placeholder="Hľadať skupinku, animátora alebo dieťa…"
+                        class="flex-1 bg-transparent outline-none text-forest-900 placeholder:text-forest-300 text-base sm:text-lg"
+                        autocomplete="off">
+                    <button id="search-clear" class="hidden text-forest-300 hover:text-earth-600 transition-colors p-1"
+                        aria-label="Vymazať">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Groups grid -->
+    <section class="pb-16 md:pb-20">
+        <div class="max-w-5xl mx-auto px-4">
+            <div id="groups-grid" class="reveal grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6"></div>
+            <div id="empty-state" class="flex-col items-center text-center py-12">
+                <span class="text-4xl mb-3">🔍</span>
+                <p class="font-display text-lg text-forest-700 italic">Nikoho sme nenašli.</p>
+                <p class="text-forest-400 text-sm mt-1">Skús iné meno alebo iný animátorský tím.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Link to Kontaktovník page -->
+    <section class="py-12 md:py-16 bg-forest-50/60 border-y border-forest-100">
+        <div class="max-w-2xl mx-auto px-4 text-center reveal">
+            <span class="inline-flex items-center gap-3 text-earth-600 text-xs font-bold uppercase tracking-[0.3em]">
+                <span class="hairline w-8"></span> Kontaktovník <span class="hairline w-8"></span>
+            </span>
+            <h2 class="font-display text-2xl md:text-3xl font-semibold text-forest-900 mt-4 mb-5">Hľadáš telefónne
+                číslo animátora?</h2>
+            <a href="kontaktovnik.html"
+                class="btn-press inline-flex items-center gap-2 bg-forest-900 text-cream-50 text-sm font-bold uppercase tracking-wider px-7 py-3.5 rounded-full">
+                Zobraziť kontaktovník
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7-7 7M21 12H3" />
+                </svg>
+            </a>
+        </div>
+    </section>
+
+    <section class="py-12 bg-forest-900 text-white overflow-hidden relative">
+        <div class="max-w-4xl mx-auto px-4 text-center reveal">
+            <h2 class="text-xl md:text-2xl font-bold mb-6 flex items-center justify-center gap-2">
+                <span>🎨</span> Farby skupiniek
+            </h2>
+            <div id="color-legend" class="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 max-w-2xl mx-auto">
+            </div>
+            <p class="text-forest-400 text-xs sm:text-sm mt-6 max-w-xl mx-auto">Každá skupinka má svoju farbu — nájdeš
+                ju na náramku, vlajke aj v tomto kontaktovníku.</p>
+        </div>
+    </section>
+
+    <footer class="bg-forest-900 text-forest-200 py-10 sm:py-16 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-64 h-64 bg-forest-800/30 rounded-full -translate-x-1/2 -translate-y-1/2">
+        </div>
+        <div class="absolute bottom-0 right-0 w-48 h-48 bg-earth-600/10 rounded-full translate-x-1/3 translate-y-1/3">
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative reveal">
+            <div class="flex flex-col items-center gap-8">
+                <a href="https://kaplna.domka.sk/" class="flex flex-col items-center gap-3 sm:gap-4 group">
+                    <div
+                        class="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden ring-4 ring-earth-500/30 group-hover:ring-earth-500/60 group-hover:scale-105 transition-all duration-300 shadow-lg">
+                        <img src="images/logo_kaplna.png" alt="Kaplná domka logo" class="w-full h-full object-cover">
+                    </div>
+                    <span
+                        class="text-xl sm:text-2xl font-bold text-cream-100 group-hover:text-earth-300 transition-colors duration-300">Domka
+                        Kaplna</span>
+                </a>
+                <div class="flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
+                    <div class="flex gap-4">
+                        <a href="https://www.facebook.com/kaplna.mladych"
+                            class="social-btn w-10 h-10 sm:w-12 sm:h-12 bg-forest-800 hover:bg-earth-600 rounded-full flex items-center justify-center"
+                            aria-label="Facebook">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M18.77,7.46H14.5v-1.9c0-.9.6-1.1,1-1.1h3V.5h-4.33C10.24.5,9.5,3.44,9.5,5.32v2.15h-3v4h3v12h5v-12h3.85l.42-4Z" />
+                            </svg>
+                        </a>
+                        <a href="https://www.instagram.com/kaplna_mladych/"
+                            class="social-btn w-10 h-10 sm:w-12 sm:h-12 bg-forest-800 hover:bg-earth-600 rounded-full flex items-center justify-center"
+                            aria-label="Instagram">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M12,2.16c3.2,0,3.58,0,4.85.07,3.25.15,4.77,1.69,4.92,4.92.06,1.27.07,1.65.07,4.85s0,3.58-.07,4.85c-.15,3.23-1.66,4.77-4.92,4.92-1.27.06-1.65.07-4.85.07s-3.58,0-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92-.06-1.27-.07-1.65-.07-4.85s0-3.58.07-4.85C2.38,3.92,3.9,2.38,7.15,2.23,8.42,2.18,8.8,2.16,12,2.16ZM12,0C8.74,0,8.33,0,7.05.07c-4.27.2-6.78,2.71-7,7C0,8.33,0,8.74,0,12s0,3.67.07,4.95c.2,4.27,2.71,6.78,7,7C8.33,24,8.74,24,12,24s3.67,0,4.95-.07c4.27-.2,6.78-2.71,7-7C24,15.67,24,15.26,24,12s0-3.67-.07-4.95c-.2-4.27-2.71-6.78-7-7C15.67,0,15.26,0,12,0Zm0,5.84A6.16,6.16,0,1,0,18.16,12,6.16,6.16,0,0,0,12,5.84ZM12,16a4,4,0,1,1,4-4A4,4,0,0,1,12,16ZM18.41,4.15a1.44,1.44,0,1,0,1.44,1.44A1.44,1.44,0,0,0,18.41,4.15Z" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-forest-700/50 text-center">
+                <p class="text-forest-400 text-xs sm:text-sm">© 2026 Pridedínsky tábor. Všetky práva vyhradené.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Page load
+        window.addEventListener('load', () => document.body.classList.add('loaded'));
+
+        /* ───────── Data ───────── */
+        const GROUPS = [{ "id": 1, "leaders": ["Samuel Gurbaľ", "Silvia Rímešová", "Anežka Beláková"], "children": [{ "name": "Lucia Kramarčíková", "age": 7, "g": "g" }, { "name": "Klára Lysáková", "age": 8, "g": "g" }, { "name": "Charlotte Pristášová", "age": 10, "g": "g" }, { "name": "Helena Sláviková", "age": 11, "g": "g" }, { "name": "Simona Janštová", "age": 12, "g": "g" }, { "name": "Miriam Noemi Pösová", "age": 13, "g": "g" }, { "name": "Matúš Šurina", "age": 7, "g": "b" }, { "name": "Matúš Urcikán", "age": 8, "g": "b" }, { "name": "Matej Behunek", "age": 9, "g": "b" }, { "name": "Michal Mudrák", "age": 11, "g": "b" }, { "name": "David Danko", "age": 12, "g": "b" }, { "name": "Marek Čap", "age": 13, "g": "b" }, { "name": "Filip Polák", "age": 14, "g": "b" }], "count": 13, "avgAge": 10.4 }, { "id": 2, "leaders": ["Juraj Miklovič", "Halina Hauskrechtová", "Rút Bohunická"], "children": [{ "name": "Eva Beláková", "age": 7, "g": "g" }, { "name": "Andrea Somorovská", "age": 8, "g": "g" }, { "name": "Emila Strakova", "age": 10, "g": "g" }, { "name": "Emília Poláková", "age": 11, "g": "g" }, { "name": "Viktoria Stellarova", "age": 12, "g": "g" }, { "name": "Mária Krajčovičová", "age": 13, "g": "g" }, { "name": "Teodor Ferenc", "age": 7, "g": "b" }, { "name": "Alex Esmas Haršány", "age": 8, "g": "b" }, { "name": "Rafael Bohunický", "age": 9, "g": "b" }, { "name": "Peter Priehoda", "age": 11, "g": "b" }, { "name": "Damián Pavol", "age": 11, "g": "b" }, { "name": "Antonín Klimt", "age": 12, "g": "b" }, { "name": "Jakub Janšto", "age": 14, "g": "b" }], "count": 13, "avgAge": 10.2 }, { "id": 3, "leaders": ["Lukáš Vittek", "Viola Kňažková", "Alžbeta Korošová"], "children": [{ "name": "Terézia Rímešová", "age": 7, "g": "g" }, { "name": "Terézia Čapová", "age": 8, "g": "g" }, { "name": "Rebeka Mária Rybáriková", "age": 8, "g": "g" }, { "name": "Lucia Mária Sládkovičová", "age": 11, "g": "g" }, { "name": "Paulína Habiňáková", "age": 12, "g": "g" }, { "name": "Eliška Radochová", "age": 13, "g": "g" }, { "name": "Alexia Mudráková", "age": 14, "g": "g" }, { "name": "Áron Straka", "age": 7, "g": "b" }, { "name": "Tobias Ferenc", "age": 9, "g": "b" }, { "name": "Tomáš Štellár", "age": 9, "g": "b" }, { "name": "Pavol Haršány", "age": 11, "g": "b" }, { "name": "Jakub Florek", "age": 12, "g": "b" }, { "name": "Damián Eduard Laclavík", "age": 13, "g": "b" }, { "name": "Hugo Elias", "age": 14, "g": "b" }], "count": 14, "avgAge": 10.6 }, { "id": 4, "leaders": ["Matej Zigo", "Veronika Motešická", "Ráchel Bohunická"], "children": [{ "name": "Klára Krupova", "age": 7, "g": "g" }, { "name": "Eliška Laláková", "age": 8, "g": "g" }, { "name": "Laura Krupova", "age": 9, "g": "g" }, { "name": "Sofia Dvončova", "age": 11, "g": "g" }, { "name": "Michaela Holešová", "age": 12, "g": "g" }, { "name": "Ester Rybáriková", "age": 13, "g": "g" }, { "name": "Sofia Nemcová", "age": 14, "g": "g" }, { "name": "Ondrej Piktor", "age": 7, "g": "b" }, { "name": "Hugo Piktor", "age": 9, "g": "b" }, { "name": "Jakub Haršány", "age": 10, "g": "b" }, { "name": "Branislav Deák", "age": 11, "g": "b" }, { "name": "Tobiáš Bohunický", "age": 12, "g": "b" }, { "name": "Félix František Polák", "age": 14, "g": "b" }], "count": 13, "avgAge": 10.5 }, { "id": 5, "leaders": ["Dominik Dugovič", "Kamila Poláková", "Natália Rímešová"], "children": [{ "name": "Adela Dorčáková", "age": 7, "g": "g" }, { "name": "Klára Haršányová", "age": 7, "g": "g" }, { "name": "Zuzana Krupová", "age": 8, "g": "g" }, { "name": "Mária Kramarčíková", "age": 10, "g": "g" }, { "name": "Kristína Ontkocová", "age": 11, "g": "g" }, { "name": "Tatiana Čapová", "age": 12, "g": "g" }, { "name": "Paulína Priehodová", "age": 14, "g": "g" }, { "name": "Matus Bulavciak", "age": 7, "g": "b" }, { "name": "Jakub Lovaš", "age": 8, "g": "b" }, { "name": "Jozef Peciar", "age": 9, "g": "b" }, { "name": "Ondrej Pavol", "age": 10, "g": "b" }, { "name": "Juraj Šoltisík", "age": 11, "g": "b" }, { "name": "Šimon Dubravec", "age": 12, "g": "b" }, { "name": "Filip Hinca", "age": 13, "g": "b" }], "count": 14, "avgAge": 9.9 }, { "id": 6, "leaders": ["Martin Krajčovič", "Liam Gurbaľ", "Eliška Gašpárková"], "children": [{ "name": "Adela Deáková", "age": 7, "g": "g" }, { "name": "Miriam Ontkocová", "age": 8, "g": "g" }, { "name": "Hana Kramarčíková", "age": 9, "g": "g" }, { "name": "Zuzka Dvoncova", "age": 10, "g": "g" }, { "name": "Karolína Mešterová", "age": 11, "g": "g" }, { "name": "Simona Bolešová", "age": 12, "g": "g" }, { "name": "Lucia Pavlová", "age": 13, "g": "g" }, { "name": "Dominik Fenik", "age": 8, "g": "b" }, { "name": "Juraj Šipeki", "age": 8, "g": "b" }, { "name": "Tomáš Boleš", "age": 9, "g": "b" }, { "name": "Matúš Roziak", "age": 9, "g": "b" }, { "name": "Adam Behunek", "age": 11, "g": "b" }, { "name": "Martin Augustín", "age": 12, "g": "b" }, { "name": "Matúš Murár", "age": 13, "g": "b" }], "count": 14, "avgAge": 10.0 }, { "id": 7, "leaders": ["Tobiáš Rybárik", "Anna Kňažková", "Petra Motešická"], "children": [{ "name": "Katarína Krupová", "age": 7, "g": "g" }, { "name": "Lujza Pešková", "age": 8, "g": "g" }, { "name": "Thea Floreková", "age": 8, "g": "g" }, { "name": "Mária Krupova", "age": 11, "g": "g" }, { "name": "Paulínka Roziaková", "age": 12, "g": "g" }, { "name": "Faustína Mudráková", "age": 12, "g": "g" }, { "name": "Matúš Jaborník", "age": 7, "g": "b" }, { "name": "Adam Hinca", "age": 8, "g": "b" }, { "name": "Michal Haršány", "age": 9, "g": "b" }, { "name": "Michal Šimunek", "age": 10, "g": "b" }, { "name": "Oliver Dúžek", "age": 11, "g": "b" }, { "name": "Lukas Hinca", "age": 12, "g": "b" }, { "name": "Adam Bobek", "age": 14, "g": "b" }], "count": 13, "avgAge": 9.9 }, { "id": 8, "leaders": ["Ondrej Hradský", "Wojciech Peciar", "Paulína Vitteková"], "children": [{ "name": "Dária Poláková", "age": 7, "g": "g" }, { "name": "Katarína Gašpárková", "age": 8, "g": "g" }, { "name": "Miriam Špirková", "age": 9, "g": "g" }, { "name": "Alice Fraňová", "age": 10, "g": "g" }, { "name": "Lea Bulavciakova", "age": 12, "g": "g" }, { "name": "Magdalena Knazkova", "age": 13, "g": "g" }, { "name": "Šimon Šuplata", "age": 7, "g": "b" }, { "name": "Ján Jaborník", "age": 8, "g": "b" }, { "name": "Tobiáš Florek", "age": 9, "g": "b" }, { "name": "Michal Dorčák", "age": 11, "g": "b" }, { "name": "Juraj Koza", "age": 11, "g": "b" }, { "name": "Matúš Čechovič", "age": 13, "g": "b" }, { "name": "Ján Kacvinsky", "age": 14, "g": "b" }], "count": 13, "avgAge": 10.2 }, { "id": 9, "leaders": ["Filip Tunega", "Viktória Vitteková", "Isabelle Fraňová"], "children": [{ "name": "Barbora Ihaszova", "age": 7, "g": "g" }, { "name": "Michaela Melišová", "age": 8, "g": "g" }, { "name": "Jasmína Pulková", "age": 9, "g": "g" }, { "name": "Ela Mary Gurbaľová", "age": 10, "g": "g" }, { "name": "Mária Osvaldová", "age": 11, "g": "g" }, { "name": "Viktória Peciarová", "age": 12, "g": "g" }, { "name": "Michal Motešický", "age": 8, "g": "b" }, { "name": "Radovan Rís", "age": 9, "g": "b" }, { "name": "Matúš Fenik", "age": 9, "g": "b" }, { "name": "Branko Rís", "age": 11, "g": "b" }, { "name": "Ivan Haršány", "age": 12, "g": "b" }, { "name": "Ján Belák", "age": 13, "g": "b" }, { "name": "Martin Dvonč", "age": 14, "g": "b" }], "count": 13, "avgAge": 10.2 }, { "id": 10, "leaders": ["Juraj Krajčovič", "Ema Gurbaľová", "Elena Kacvinská"], "children": [{ "name": "Nela Dvončova", "age": 7, "g": "g" }, { "name": "Sofia Opalek", "age": 8, "g": "g" }, { "name": "Lucia Šimunková", "age": 9, "g": "g" }, { "name": "Natália Bobeková", "age": 11, "g": "g" }, { "name": "Stela Mária Špirková", "age": 12, "g": "g" }, { "name": "Ciara Márie Gurbaľová", "age": 12, "g": "g" }, { "name": "Eva Dorčáková", "age": 14, "g": "g" }, { "name": "Sebastián Pristáš", "age": 8, "g": "b" }, { "name": "Michal Horváth", "age": 9, "g": "b" }, { "name": "Juraj Čap", "age": 10, "g": "b" }, { "name": "Marek Maršalek", "age": 11, "g": "b" }, { "name": "Lukáš Šurina", "age": 12, "g": "b" }, { "name": "Matej Beličák", "age": 13, "g": "b" }], "count": 13, "avgAge": 10.5 }];
+
+        /* Farba každej skupinky, prevzaté z pôvodného excelu (hárok "skupinky") */
+        const GROUP_COLORS = { 1: "#FFFF00", 2: "#FF9900", 3: "#0000FF", 4: "#A4C2F4", 5: "#F9CB9C", 6: "#F448A3", 7: "#38761D", 8: "#FF0000", 9: "#00FF00", 10: "#741B47" };
+
+        /* ───────── Helpers ───────── */
+        function normalize(str) {
+            return (str || '').toString().toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        }
+
+        // Decide readable ink color (dark/light) against a given hex background
+        function inkFor(hex) {
+            const c = hex.replace('#', '');
+            const r = parseInt(c.substring(0, 2), 16) / 255;
+            const g = parseInt(c.substring(2, 4), 16) / 255;
+            const b = parseInt(c.substring(4, 6), 16) / 255;
+            const lin = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+            const lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+            return lum > 0.55 ? '#1e3a1e' : '#fdfcf9';
+        }
+
+        function genderDot(g) { return g === 'g' ? 'child-dot-g' : 'child-dot-b'; }
+
+        // Intersection Observer for scroll-reveal (set up early so re-rendered cards get observed too)
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+        }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+
+        /* ───────── Color legend ───────── */
+        const legend = document.getElementById('color-legend');
+        GROUPS.forEach(grp => {
+            const color = GROUP_COLORS[grp.id];
+            const item = document.createElement('span');
+            item.className = 'inline-flex items-center gap-2 text-forest-200 text-xs sm:text-sm';
+            item.innerHTML = `<span class="legend-dot" style="background:${color}"></span>Skupinka ${grp.id}`;
+            legend.appendChild(item);
+        });
+
+        /* ───────── Render groups ───────── */
+        let query = '';
+
+        function renderGroups() {
+            const grid = document.getElementById('groups-grid');
+            const empty = document.getElementById('empty-state');
+            const q = normalize(query);
+
+            const filtered = GROUPS.filter(grp => {
+                if (!q) return true;
+                if (normalize('skupinka ' + grp.id).includes(q)) return true;
+                if (grp.leaders.some(l => normalize(l).includes(q))) return true;
+                return grp.children.some(c => normalize(c.name).includes(q));
+            });
+
+            grid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                empty.classList.add('show');
+                return;
+            }
+            empty.classList.remove('show');
+
+            filtered.forEach((grp, i) => {
+                const color = GROUP_COLORS[grp.id];
+                const ink = inkFor(color);
+
+                const card = document.createElement('div');
+                card.className = `group-card reveal d${i % 7} bg-white border border-forest-100 rounded-2xl overflow-hidden`;
+                card.style.setProperty('--grp-color', color);
+
+                const childrenHtml = grp.children.map(c => `
+                <div class="child-chip flex items-center gap-2 py-1.5">
+                    <span class="w-2 h-2 rounded-full ${genderDot(c.g)} shrink-0"></span>
+                    <span class="text-forest-700 truncate">${c.name}</span>
+                    <span class="ml-auto text-forest-400 font-medium shrink-0">${c.age} r.</span>
+                </div>
+            `).join('');
+
+                card.innerHTML = `
+                <button class="group-header w-full text-left px-5 py-5 sm:px-6 sm:py-6 flex items-center justify-between gap-4">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-3 mb-1">
+                            <span class="group-swatch" style="color:${ink}">${grp.id}</span>
+                            <span class="font-display text-xl sm:text-2xl font-semibold text-forest-900">Skupinka ${grp.id}</span>
+                        </div>
+                        <p class="text-forest-500 text-sm truncate">${grp.leaders.join(', ')}</p>
+                        <div class="flex items-center gap-4 mt-2.5 text-xs sm:text-sm">
+                            <span class="text-forest-600 font-medium">👧🧒 ${grp.count} detí</span>
+                            <span class="text-earth-600 font-medium">⌀ ${grp.avgAge} rokov</span>
+                        </div>
+                    </div>
+                    <svg class="group-toggle-icon w-5 h-5 text-earth-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+                <div class="group-children px-5 sm:px-6">
+                    <div class="hairline-solid mb-3"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 pb-5">
+                        ${childrenHtml}
+                    </div>
+                </div>
+            `;
+                card.querySelector('.group-header').addEventListener('click', () => {
+                    card.classList.toggle('open');
+                });
+                if (q) card.classList.add('open');
+                grid.appendChild(card);
+                observer.observe(card);
+            });
+        }
+
+        /* ───────── Event wiring ───────── */
+        const searchInput = document.getElementById('search-input');
+        const searchClear = document.getElementById('search-clear');
+        searchInput.addEventListener('input', () => {
+            query = searchInput.value;
+            searchClear.classList.toggle('hidden', query.length === 0);
+            renderGroups();
+        });
+        searchClear.addEventListener('click', () => {
+            searchInput.value = '';
+            query = '';
+            searchClear.classList.add('hidden');
+            renderGroups();
+            searchInput.focus();
+        });
+
+        renderGroups();
+
+        // Scroll progress
+        window.addEventListener('scroll', () => {
+            const total = document.documentElement.scrollHeight - window.innerHeight;
+            document.getElementById('progress-bar').style.width = (window.scrollY / total * 100) + '%';
+        });
+
+        // Back to top
+        const btt = document.getElementById('back-to-top');
+        window.addEventListener('scroll', () => btt.classList.toggle('visible', window.scrollY > 400));
+        btt.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        // Nav scroll
+        const nav = document.querySelector('nav');
+        window.addEventListener('scroll', () => {
+            nav.classList.toggle('shadow-xl', window.scrollY > 50);
+            nav.classList.toggle('bg-forest-900', window.scrollY > 50);
+            nav.classList.toggle('bg-forest-800/95', window.scrollY <= 50);
+        });
+
+        // Mobile menu
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        let open = false;
+        btn.addEventListener('click', () => {
+            open = !open;
+            menu.classList.toggle('open', open);
+            btn.classList.toggle('ham-open', open);
+        });
+        menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+            open = false; menu.classList.remove('open'); btn.classList.remove('ham-open');
+        }));
+
+        // Intersection Observer for other reveal elements
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+
+</html>

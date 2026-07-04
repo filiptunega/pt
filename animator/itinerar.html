@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="sk" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Itinerár - Medvedí bratia 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        forest: { 50: '#f6f7f4', 100: '#e3e7de', 200: '#c7d0be', 300: '#a3b296', 400: '#7f9471', 500: '#627856', 600: '#4c5f43', 700: '#3d4b37', 800: '#1e3a1e', 900: '#152714' },
+                        earth: { 50: '#faf6f1', 100: '#f0e6d8', 200: '#e1ccb0', 300: '#d1ad82', 400: '#c4925d', 500: '#b87d4a', 600: '#a5663e', 700: '#894f35', 800: '#704231', 900: '#5c382a' },
+                        cream: { 50: '#fdfcf9', 100: '#f9f6ef', 200: '#f3ecdd', 300: '#e9ddc4', 400: '#dcc9a3' }
+                    },
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            overflow-x: hidden;
+        }
+
+        body.loaded {
+            opacity: 1;
+        }
+
+        html {
+            overflow-x: clip;
+        }
+
+        .hero-mini {
+            background-image: linear-gradient(to bottom, rgba(30, 58, 30, 0.85), rgba(30, 58, 30, 0.95)), url('images/hero-bg.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .font-display {
+            font-family: 'Fraunces', serif;
+        }
+
+        /* Scroll reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(36px);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Nav link underline */
+        .nav-link {
+            position: relative;
+            padding-bottom: 2px;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            width: 0;
+            background: #d1ad82;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-title {
+            animation: fadeInDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+        }
+
+        .hero-sub {
+            animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+        }
+
+        .hairline {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(209, 173, 130, 0.6), transparent);
+        }
+
+        .hairline-solid {
+            height: 1px;
+            background: rgba(112, 66, 49, 0.12);
+        }
+
+        /* Day pills */
+        .day-pill {
+            transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .day-pill:hover {
+            transform: translateY(-1px);
+        }
+
+        .day-pill.active {
+            background: #1e3a1e;
+            color: #fdfcf9;
+            border-color: #1e3a1e;
+        }
+
+        /* Ornate card with corner brackets, reused from kontaktovnik */
+        .ornate-card {
+            position: relative;
+        }
+
+        .ornate-corner {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-color: #d1ad82;
+        }
+
+        /* Quick info stat */
+        .stat-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(30, 58, 30, 0.08);
+            border-color: rgba(209, 173, 130, 0.5);
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 19px;
+            top: 6px;
+            bottom: 6px;
+            width: 2px;
+            background: linear-gradient(to bottom, rgba(209, 173, 130, 0.05), rgba(209, 173, 130, 0.55) 6%, rgba(209, 173, 130, 0.55) 94%, rgba(209, 173, 130, 0.05));
+        }
+
+        @media (min-width: 640px) {
+            .timeline::before {
+                left: 27px;
+            }
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 52px;
+        }
+
+        @media (min-width: 640px) {
+            .timeline-item {
+                padding-left: 68px;
+            }
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 9px;
+            top: 2px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #1e3a1e;
+            color: #f9f6ef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            box-shadow: 0 0 0 4px #fdfcf9;
+            z-index: 1;
+        }
+
+        @media (min-width: 640px) {
+            .timeline-dot {
+                left: 17px;
+                width: 22px;
+                height: 22px;
+            }
+        }
+
+        .timeline-item.theater .timeline-dot {
+            background: #b87d4a;
+        }
+
+        .timeline-card {
+            background: #ffffff;
+            border: 1px solid rgba(30, 58, 30, 0.08);
+            border-radius: 14px;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .timeline-card:hover {
+            border-color: rgba(209, 173, 130, 0.55);
+            box-shadow: 0 8px 22px rgba(30, 58, 30, 0.07);
+        }
+
+        .timeline-card.theater {
+            background: rgba(184, 125, 74, 0.05);
+            border-color: rgba(184, 125, 74, 0.25);
+        }
+
+        .bullet-list {
+            list-style: none;
+        }
+
+        .bullet-list li {
+            position: relative;
+            padding-left: 18px;
+        }
+
+        .bullet-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.65em;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #c4925d;
+        }
+
+        /* Group color cards */
+        .group-card {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+        }
+
+        .group-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px rgba(30, 58, 30, 0.14);
+        }
+
+        /* Button */
+        .btn-press {
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+        }
+
+        .btn-press:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+        }
+
+        .btn-press:active {
+            transform: scale(0.97);
+        }
+
+        /* Progress bar */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, #b87d4a, #d1ad82);
+            z-index: 9999;
+            transition: width 0.1s linear;
+        }
+
+        /* Back to top */
+        #back-to-top {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 48px;
+            height: 48px;
+            background: #1e3a1e;
+            color: #e9ddc4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            cursor: pointer;
+            transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s;
+            z-index: 100;
+            box-shadow: 0 4px 16px rgba(30, 58, 30, 0.4);
+        }
+
+        #back-to-top.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #back-to-top:hover {
+            background: #b87d4a;
+            transform: translateY(-4px) scale(1.08);
+        }
+
+        /* Mobile menu slide */
+        #mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
+            opacity: 0;
+        }
+
+        #mobile-menu.open {
+            max-height: 400px;
+            opacity: 1;
+        }
+
+        .ham-line {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background: currentColor;
+            border-radius: 2px;
+            transition: transform 0.3s ease, opacity 0.3s;
+            transform-origin: center;
+        }
+
+        .ham-open .ham-top {
+            transform: translateY(8px) rotate(45deg);
+        }
+
+        .ham-open .ham-mid {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+
+        .ham-open .ham-bot {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
+        .social-btn {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, box-shadow 0.2s;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-4px) scale(1.12);
+            box-shadow: 0 8px 20px rgba(184, 125, 74, 0.3);
+        }
+
+        /* Fade for day content swap */
+        #day-content {
+            transition: opacity 0.25s ease;
+        }
+
+        #day-content.swapping {
+            opacity: 0;
+        }
+
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(21, 39, 20, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 2rem;
+            cursor: zoom-out;
+        }
+
+        .lightbox.open {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .img-open-btn {
+            cursor: zoom-in;
+        }
+    </style>
+</head>
+
+<body class="bg-cream-50 text-forest-900 font-sans antialiased">
+
+    <div id="progress-bar"></div>
+
+    <button id="back-to-top" aria-label="Späť nahor">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7" />
+        </svg>
+    </button>
+
+    <div id="img-lightbox" class="lightbox"><img id="lightbox-img" src="" alt=""></div>
+
+    <nav
+        class="fixed top-0 left-0 right-0 z-50 bg-forest-800/95 backdrop-blur-sm shadow-lg transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <a href="index.html" class="flex items-center gap-2 group z-50">
+                    <span
+                        class="text-2xl md:text-3xl transition-transform group-hover:rotate-12 duration-300 inline-block">🐻</span>
+                    <span
+                        class="text-lg sm:text-xl md:text-2xl font-bold text-cream-100 group-hover:text-earth-300 transition-colors duration-300">Medvedí
+                        bratia - PT2026</span>
+                </a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html"
+                        class="nav-link text-cream-200 hover:text-earth-300 transition-colors font-medium">Rozcestník</a>
+                    <a href="kontaktovnik.html"
+                        class="nav-link text-cream-200 hover:text-earth-300 transition-colors font-medium">Kontaktovník</a>
+                    <a href="itinerar.html"
+                        class="text-earth-300 font-medium relative pb-1 border-b-2 border-earth-300">Itinerár</a>
+                    <a href="skupinky.html"
+                        class="nav-link text-cream-200 hover:text-earth-300 transition-colors font-medium">Skupinky</a>
+                </div>
+                <button id="mobile-menu-btn"
+                    class="md:hidden text-cream-100 p-2 hover:bg-forest-700 rounded-lg transition-colors z-50 flex flex-col gap-1.5"
+                    aria-label="Menu">
+                    <span class="ham-line ham-top"></span>
+                    <span class="ham-line ham-mid"></span>
+                    <span class="ham-line ham-bot"></span>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="md:hidden bg-forest-800 border-t border-forest-700 overflow-hidden">
+            <div class="px-4 py-4 space-y-2">
+                <a href="index.html"
+                    class="block text-cream-200 hover:text-earth-300 transition-colors font-medium text-lg py-3 border-b border-forest-700/50 hover:pl-2 duration-200">Rozcestník</a>
+                <a href="kontaktovnik.html"
+                    class="block text-cream-200 hover:text-earth-300 transition-colors font-medium text-lg py-3 border-b border-forest-700/50 hover:pl-2 duration-200">Kontaktovník</a>
+                <a href="itinerar.html"
+                    class="block text-earth-300 font-medium text-lg py-3 border-b border-forest-700/50">Itinerár</a>
+                <a href="skupinky.html"
+                    class="block text-cream-200 hover:text-earth-300 transition-colors font-medium text-lg py-3 border-b border-forest-700/50 hover:pl-2 duration-200">Skupinky</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-mini pt-32 pb-16 md:pt-40 md:pb-24 text-center overflow-hidden">
+        <div class="max-w-5xl mx-auto px-4">
+            <span
+                class="hero-sub inline-block text-earth-300 text-xs font-bold uppercase tracking-[0.35em] mb-4">Pridedínsky
+                tábor 2026</span>
+            <h1 class="hero-title font-display text-5xl md:text-6xl font-semibold text-white mb-5 tracking-tight">
+                Itine<span class="italic" style="color:#d1ad82">rár</span>
+            </h1>
+            <div class="hero-sub flex items-center justify-center gap-3 mb-5">
+                <span class="hairline w-12"></span>
+                <span class="text-earth-300 text-lg">🐻</span>
+                <span class="hairline w-12"></span>
+            </div>
+            <p class="hero-sub font-display italic text-cream-200 text-lg max-w-xl mx-auto opacity-90">
+                "Sedem dní, jedna svorka, jeden príbeh o dvoch bratoch a medveďovi."
+            </p>
+        </div>
+    </header>
+
+    <!-- Day selector -->
+    <section class="py-10 md:py-12">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="reveal">
+                <div class="flex flex-wrap items-center justify-center gap-2.5" id="day-pills"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Day content -->
+    <section class="pb-10 md:pb-14">
+        <div class="max-w-4xl mx-auto px-4">
+            <div id="day-content" class="reveal"></div>
+        </div>
+    </section>
+
+    <section class="py-12 md:py-16 bg-forest-50/60 border-y border-forest-100">
+        <div class="max-w-3xl mx-auto px-4 text-center reveal">
+            <span class="inline-flex items-center gap-3 text-earth-600 text-xs font-bold uppercase tracking-[0.3em]">
+                <span class="hairline w-8"></span> Štvrtkový výlet <span class="hairline w-8"></span>
+            </span>
+            <h2 class="font-display text-2xl md:text-3xl font-semibold text-forest-900 mt-4 mb-6">Mapa — Svätý Jur →
+                Biely kameň</h2>
+            <button
+                class="img-open-btn group block mx-auto rounded-2xl overflow-hidden border border-forest-200/60 shadow-sm"
+                data-src="images/mapa-vylet.png">
+                <img src="images/mapa-vylet.png" alt="Mapa výletu Svätý Jur - Biely kameň"
+                    class="w-full group-hover:scale-[1.02] transition-transform duration-500">
+            </button>
+            <p class="text-forest-400 text-sm mt-3">Klikni na mapu pre zväčšenie.</p>
+        </div>
+    </section>
+
+    <!-- Skupinky -->
+    <section class="py-12 md:py-16">
+        <div class="max-w-5xl mx-auto px-4">
+            <div class="text-center mb-9 reveal">
+                <span
+                    class="inline-flex items-center gap-3 text-earth-600 text-xs font-bold uppercase tracking-[0.3em]">
+                    <span class="hairline w-8"></span> Desať svoriek <span class="hairline w-8"></span>
+                </span>
+                <h2 class="font-display text-2xl md:text-3xl font-semibold text-forest-900 mt-4">Zoznam animátorov
+                    skupiniek</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" id="group-grid"></div>
+        </div>
+    </section>
+
+    <!-- Dielničky -->
+    <section class="py-12 md:py-16 bg-forest-50/60 border-y border-forest-100">
+        <div class="max-w-5xl mx-auto px-4">
+            <div class="text-center mb-9 reveal">
+                <span
+                    class="inline-flex items-center gap-3 text-earth-600 text-xs font-bold uppercase tracking-[0.3em]">
+                    <span class="hairline w-8"></span> Poobedné tvorenie <span class="hairline w-8"></span>
+                </span>
+                <h2 class="font-display text-2xl md:text-3xl font-semibold text-forest-900 mt-4">Dielničky</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="dielnicky-grid"></div>
+        </div>
+    </section>
+
+    <!-- Organizačný tím + Špeci role -->
+    <section class="py-12 md:py-16 bg-forest-50/60 border-y border-forest-100">
+        <div class="max-w-5xl mx-auto px-4">
+            <div class="text-center mb-9 reveal">
+                <span
+                    class="inline-flex items-center gap-3 text-earth-600 text-xs font-bold uppercase tracking-[0.3em]">
+                    <span class="hairline w-8"></span> Kto má čo na starosti <span class="hairline w-8"></span>
+                </span>
+                <h2 class="font-display text-2xl md:text-3xl font-semibold text-forest-900 mt-4">Organizačný tím a
+                    špeciálne role</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="reveal bg-white border border-forest-200/60 rounded-2xl px-6 py-7 sm:px-8 sm:py-8">
+                    <h3 class="font-display text-lg font-semibold text-forest-900 mb-4 flex items-center gap-2">
+                        <span>🏕️</span> Organizačný tím
+                    </h3>
+                    <div class="divide-y divide-forest-100" id="org-list"></div>
+                </div>
+                <div class="reveal bg-white border border-forest-200/60 rounded-2xl px-6 py-7 sm:px-8 sm:py-8">
+                    <h3 class="font-display text-lg font-semibold text-forest-900 mb-4 flex items-center gap-2">
+                        <span>🎬</span> Špeciálne role
+                    </h3>
+                    <div class="divide-y divide-forest-100" id="special-list"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Záložný plán štvrtka -->
+    <section class="py-12 md:py-16 bg-earth-50/50 border-y border-earth-200/50">
+        <div class="max-w-4xl mx-auto px-4 reveal">
+            <div class="text-center mb-7">
+                <span class="inline-flex items-center gap-3 text-earth-600 text-xs font-bold uppercase tracking-[0.3em]">
+                    <span class="hairline w-8"></span> Ak sa nestihne vlak / zhorší počasie <span
+                        class="hairline w-8"></span>
+                </span>
+                <h2 class="font-display text-2xl md:text-3xl font-semibold text-forest-900 mt-4">Štvrtok — záložný
+                    plán výletu</h2>
+                <p class="text-forest-500 text-sm sm:text-base mt-3 max-w-2xl mx-auto leading-relaxed">
+                    Skrátená verzia štvrtkového výletu do Svätého Jura so skorším vlakom a skorším návratom do
+                    Kaplnej.
+                </p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-6" id="backup-quick"></div>
+            <div
+                class="ornate-card bg-cream-50 border border-forest-200/60 rounded-sm shadow-[0_1px_3px_rgba(30,58,30,0.06)]">
+                <span class="ornate-corner absolute -top-px -left-px border-t-2 border-l-2"></span>
+                <span class="ornate-corner absolute -top-px -right-px border-t-2 border-r-2"></span>
+                <span class="ornate-corner absolute -bottom-px -left-px border-b-2 border-l-2"></span>
+                <span class="ornate-corner absolute -bottom-px -right-px border-b-2 border-r-2"></span>
+                <div class="px-4 py-7 sm:px-7 sm:py-9 md:px-9 md:py-10">
+                    <div class="timeline" id="backup-timeline"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Náhradný program -->
+    <section class="py-12 md:py-16 bg-forest-50/60 border-y border-forest-100">
+        <div class="max-w-4xl mx-auto px-4 reveal">
+            <div class="text-center mb-8">
+                <span class="inline-flex items-center gap-3 text-earth-600 text-xs font-bold uppercase tracking-[0.3em]">
+                    <span class="hairline w-8"></span> Pre prípad dažďa <span class="hairline w-8"></span>
+                </span>
+                <h2 class="font-display text-2xl md:text-3xl font-semibold text-forest-900 mt-4">Náhradný program –
+                    Turnaje</h2>
+                <p class="text-forest-500 text-sm sm:text-base mt-3 max-w-2xl mx-auto leading-relaxed">
+                    Deti zo skupiniek sa zapíšu do disciplín tak, aby každé dieťa bolo aspoň v jednej disciplíne a
+                    zároveň bola každá skupinka zastúpená vo všetkých disciplínach.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div
+                    class="bg-white border border-forest-200/60 rounded-xl px-5 py-3.5 flex items-center justify-between gap-3">
+                    <span class="font-display font-semibold text-forest-900">Šerm</span>
+                    <span
+                        class="text-xs font-bold uppercase tracking-wider text-earth-600 bg-earth-50 px-3 py-1 rounded-full">1
+                        dieťa</span>
+                </div>
+                <div
+                    class="bg-white border border-forest-200/60 rounded-xl px-5 py-3.5 flex items-center justify-between gap-3">
+                    <span class="font-display font-semibold text-forest-900">Kalčeto</span>
+                    <span
+                        class="text-xs font-bold uppercase tracking-wider text-earth-600 bg-earth-50 px-3 py-1 rounded-full">2
+                        deti</span>
+                </div>
+                <div
+                    class="bg-white border border-forest-200/60 rounded-xl px-5 py-3.5 flex items-center justify-between gap-3">
+                    <span class="font-display font-semibold text-forest-900">Pingpong</span>
+                    <span
+                        class="text-xs font-bold uppercase tracking-wider text-earth-600 bg-earth-50 px-3 py-1 rounded-full">2
+                        deti</span>
+                </div>
+                <div
+                    class="bg-white border border-forest-200/60 rounded-xl px-5 py-3.5 flex items-center justify-between gap-3">
+                    <span class="font-display font-semibold text-forest-900">Krokodílie zápasy</span>
+                    <span
+                        class="text-xs font-bold uppercase tracking-wider text-earth-600 bg-earth-50 px-3 py-1 rounded-full">1
+                        dieťa</span>
+                </div>
+                <div
+                    class="bg-white border border-forest-200/60 rounded-xl px-5 py-3.5 flex items-center justify-between gap-3">
+                    <span class="font-display font-semibold text-forest-900">Závody na kraba</span>
+                    <span
+                        class="text-xs font-bold uppercase tracking-wider text-earth-600 bg-earth-50 px-3 py-1 rounded-full">1
+                        dieťa</span>
+                </div>
+                <div
+                    class="bg-white border border-forest-200/60 rounded-xl px-5 py-3.5 flex items-center justify-between gap-3">
+                    <span class="font-display font-semibold text-forest-900">Kvíz</span>
+                    <span
+                        class="text-xs font-bold uppercase tracking-wider text-earth-600 bg-earth-50 px-3 py-1 rounded-full">2
+                        deti</span>
+                </div>
+                <div
+                    class="bg-white border border-forest-200/60 rounded-xl px-5 py-3.5 flex items-center justify-between gap-3">
+                    <span class="font-display font-semibold text-forest-900">Vtipy</span>
+                    <span
+                        class="text-xs font-bold uppercase tracking-wider text-earth-600 bg-earth-50 px-3 py-1 rounded-full">2
+                        deti</span>
+                </div>
+                <div
+                    class="bg-white border border-forest-200/60 rounded-xl px-5 py-3.5 flex items-center justify-between gap-3">
+                    <span class="font-display font-semibold text-forest-900">Prekážková dráha<span
+                            class="block text-xs font-normal text-forest-400 mt-0.5">cestou tam nesie dieťa1 dieťa2,
+                            naspäť sa vymenia</span></span>
+                    <span
+                        class="text-xs font-bold uppercase tracking-wider text-earth-600 bg-earth-50 px-3 py-1 rounded-full shrink-0">2
+                        deti</span>
+                </div>
+                <div
+                    class="bg-white border border-forest-200/60 rounded-xl px-5 py-3.5 flex items-center justify-between gap-3 sm:col-span-2">
+                    <span class="font-display font-semibold text-forest-900">Aktivity<span
+                            class="block text-xs font-normal text-forest-400 mt-0.5">háda celá skupinka — a) kreslenie,
+                            b) pantomíma</span></span>
+                    <span
+                        class="text-xs font-bold uppercase tracking-wider text-earth-600 bg-earth-50 px-3 py-1 rounded-full shrink-0">2
+                        deti</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+
+    <section class="py-12 bg-forest-900 text-white overflow-hidden relative">
+        <div class="max-w-4xl mx-auto px-4 text-center reveal">
+            <h2 class="text-xl md:text-2xl font-bold mb-4 flex items-center justify-center gap-2">
+                <span>ℹ️</span> Ako čítať itinerár
+            </h2>
+            <p class="text-forest-300 max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
+                <span class="text-earth-300 font-semibold">🐻 zelená bodka</span> — bod programu so skupinkami.
+                <span class="text-earth-300 font-semibold">🎭 zlatá bodka</span> — vstup divadla.
+                Farby a čísla pri sv. omši a večernom slovku odkazujú na skupinky nižšie na stránke.
+            </p>
+        </div>
+    </section>
+
+    <footer class="bg-forest-900 text-forest-200 py-10 sm:py-16 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-64 h-64 bg-forest-800/30 rounded-full -translate-x-1/2 -translate-y-1/2">
+        </div>
+        <div class="absolute bottom-0 right-0 w-48 h-48 bg-earth-600/10 rounded-full translate-x-1/3 translate-y-1/3">
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative reveal">
+            <div class="flex flex-col items-center gap-8">
+                <a href="https://kaplna.domka.sk/" class="flex flex-col items-center gap-3 sm:gap-4 group">
+                    <div
+                        class="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden ring-4 ring-earth-500/30 group-hover:ring-earth-500/60 group-hover:scale-105 transition-all duration-300 shadow-lg">
+                        <img src="images/logo_kaplna.png" alt="Kaplná domka logo" class="w-full h-full object-cover">
+                    </div>
+                    <span
+                        class="text-xl sm:text-2xl font-bold text-cream-100 group-hover:text-earth-300 transition-colors duration-300">Domka
+                        Kaplna</span>
+                </a>
+                <div class="flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
+                    <div class="flex gap-4">
+                        <a href="https://www.facebook.com/kaplna.mladych"
+                            class="social-btn w-10 h-10 sm:w-12 sm:h-12 bg-forest-800 hover:bg-earth-600 rounded-full flex items-center justify-center"
+                            aria-label="Facebook">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M18.77,7.46H14.5v-1.9c0-.9.6-1.1,1-1.1h3V.5h-4.33C10.24.5,9.5,3.44,9.5,5.32v2.15h-3v4h3v12h5v-12h3.85l.42-4Z" />
+                            </svg>
+                        </a>
+                        <a href="https://www.instagram.com/kaplna_mladych/"
+                            class="social-btn w-10 h-10 sm:w-12 sm:h-12 bg-forest-800 hover:bg-earth-600 rounded-full flex items-center justify-center"
+                            aria-label="Instagram">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M12,2.16c3.2,0,3.58,0,4.85.07,3.25.15,4.77,1.69,4.92,4.92.06,1.27.07,1.65.07,4.85s0,3.58-.07,4.85c-.15,3.23-1.66,4.77-4.92,4.92-1.27.06-1.65.07-4.85.07s-3.58,0-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92-.06-1.27-.07-1.65-.07-4.85s0-3.58.07-4.85C2.38,3.92,3.9,2.38,7.15,2.23,8.42,2.18,8.8,2.16,12,2.16ZM12,0C8.74,0,8.33,0,7.05.07c-4.27.2-6.78,2.71-7,7C0,8.33,0,8.74,0,12s0,3.67.07,4.95c.2,4.27,2.71,6.78,7,7C8.33,24,8.74,24,12,24s3.67,0,4.95-.07c4.27-.2,6.78-2.71,7-7C24,15.67,24,15.26,24,12s0-3.67-.07-4.95c-.2-4.27-2.71-6.78-7-7C15.67,0,15.26,0,12,0Zm0,5.84A6.16,6.16,0,1,0,18.16,12,6.16,6.16,0,0,0,12,5.84ZM12,16a4,4,0,1,1,4-4A4,4,0,0,1,12,16ZM18.41,4.15a1.44,1.44,0,1,0,1.44,1.44A1.44,1.44,0,0,0,18.41,4.15Z" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-forest-700/50 text-center">
+                <p class="text-forest-400 text-xs sm:text-sm">© 2026 Pridedínsky tábor. Všetky práva vyhradené.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        window.addEventListener('load', () => document.body.classList.add('loaded'));
+
+        /* ───────── Data: groups ───────── */
+        const GROUPS = [
+            { num: 1, name: 'Burgundy', hex: '#7b2d3a', light: true, animal: 'Bizón', emoji: '🦬', leaders: ['Juraj Krajčovič', 'Ema Gurbaľová', 'Elenka Kacvinská'] },
+            { num: 2, name: 'Piesková', hex: '#c9a876', light: false, animal: 'Havran', emoji: '🐦‍⬛', leaders: ['Dominik Dugovič', 'Kamča Poláková', 'Naty Rímešová'] },
+            { num: 3, name: 'Žltá', hex: '#e8c547', light: false, animal: 'Rys', emoji: '🐈', leaders: ['Samo Gurbaľ', 'Sisa Rímešová', 'Anežka Beláková'] },
+            { num: 4, name: 'Oranžová', hex: '#df8a3c', light: false, animal: 'Zajac', emoji: '🐇', leaders: ['Juraj Miklovič', 'Hali Hauskrechtová', 'Rút Bohunická'] },
+            { num: 5, name: 'Bledozelená', hex: '#9fcf9f', light: false, animal: 'Diviak', emoji: '🐗', leaders: ['Filip Tunega', 'Viki Vitteková', 'Isabella Fraňová'] },
+            { num: 6, name: 'Ružová', hex: '#ecA0c2', light: false, animal: 'Sova', emoji: '🦉', leaders: ['Martin Krajčovič', 'Liam Gurbaľ', 'Eliška Gašpárková'] },
+            { num: 7, name: 'Kráľovská modrá', hex: '#3457a6', light: true, animal: 'Mamut', emoji: '🐘', leaders: ['Lukáš Vittek', 'Viola Kňažková', 'Alžbeta Korošová'] },
+            { num: 8, name: 'Bledomodrá', hex: '#9ec8e8', light: false, animal: 'Líška', emoji: '🦊', leaders: ['Matej Zigo', 'Veronika Motešická', 'Ráchel Bohunická'] },
+            { num: 9, name: 'Červená', hex: '#c0392b', light: true, animal: 'Vydra', emoji: '🦦', leaders: ['Ondrej Hradský', 'Wojciech Peciar', 'Pauli Vitteková'] },
+            { num: 10, name: 'Tmavozelená', hex: '#2d5a3d', light: true, animal: 'Los', emoji: '🦌', leaders: ['Tobiáš Rybárik', 'Anna Kňažková', 'Peťa Motešická'] },
+        ];
+
+        const ORG_TEAM = [
+            { role: 'Vedúci tábora', names: 'Mišo Brestovanský' },
+            { role: 'Pravá ruka', names: 'Marek Brestovanský' },
+            { role: 'Šéfovia pomocných animátorov', names: 'Emma Tunegová, Filip Gašpárek' },
+            { role: 'Divadlo', names: 'Ninka Miháliková (Halinka Hauskrechtová)' },
+            { role: 'Moderátor', names: 'Peter Masaryk' },
+            { role: 'Itinerár', names: 'Ninka Miháliková, Marek Brestovanský' },
+            { role: 'Financie (Adela)', names: 'Maťka Komorná' },
+            { role: 'Formačky', names: 'Matej Zigo' },
+            { role: 'Kňaz', names: 'Ján Jura SDB' },
+        ];
+
+        const DIELNICKY = [
+            { name: 'Vedecká dielnička', people: 'Lukáš Vittek, Matej Zigo, Sophia Halašová' },
+            { name: 'Kartová dielnička', people: 'Gregor Polák, Filip Tunega' },
+            { name: 'Plody potoka', people: 'Ondrej Hradský, Anička Hradská, Miško Pavlík, Kika Hajtašová' },
+            { name: 'Športová dielnička', people: 'Martinko, Wojto' },
+            { name: 'Športová prechádzka fantáziou', people: 'Eliška Gašpárková, Sisa Rímešová' },
+            { name: 'Relaxačná dielnička', people: 'Elenka, Peťa, Betka Korošová, Amalka, Miška' },
+            { name: 'Šachová dielnička', people: 'Marek Krajčovič, Ivo Zigo, Michal Roziak' },
+            { name: 'Americký futbal', people: 'Filip Gašparek, Martin Haršány, Lukáš Sládkovič' },
+            { name: 'Tanečná dielnička', people: 'Samko Kňažko, Anička' },
+            { name: 'Tvorivá dielnička', people: 'Alžbetka Roziaková, Noemi Bohunická, Alžbetka Pavlová' },
+            { name: 'Žolík', people: 'Linda, Tobiáš, Peťo' },
+            { name: 'Dôchodcovská dielnička', people: 'Aďa, Rút' },
+        ];
+
+        const SPECIAL_ROLES = [
+            { role: 'Office', names: 'Rút Rybáriková' },
+            { role: 'Kulisy, kostýmy', names: 'Halinka Hauskrechtová (Ninka Miháliková)' },
+            { role: 'Zborík', names: 'Rút Rybáriková' },
+            { role: 'Fotograf a kamera', names: 'Anička Hradská, Blažej Peciar' },
+            { role: 'Zdravotníci', names: 'Ella Zarecká, Sara Joy McCauley' },
+            { role: 'Šofér', names: 'Gregor Róbert Polák' },
+            { role: 'DJ', names: 'Dominika Čibová' },
+            { role: 'Bufet', names: 'Viktória Gažová, Samko Kňažko' },
+            { role: 'Siete', names: 'Eilish McCauley' },
+        ];
+
+        /* ───────── Data: days ───────── */
+        const DAYS = [
+            {
+                key: 'po', dayName: 'Pondelok', date: '6. 7.', theme: 'Rozdeľovačka, teambuilding', location: 'Kaplna',
+                quick: { zraz: '7:00 KD Kaplna', prichod: '8:00 ihrisko Kaplna', omsa: '11:00 Kaplna', obed: '12:00', koniec: '16:45 ihrisko Kaplna' },
+                jedalnicek: 'Špagety so syrom a kečupom',
+                omsaSkupinka: 'Org. tím', vecerneSlovko: '6 · Ružová',
+                schedule: [
+                    { time: '7:00', title: 'Zraz animátorov' },
+                    { time: '8:00', title: 'Otvorenie', text: 'Domka tance, kalčetko, lopty — animátori, ktorí nemajú čo robiť, vítajú deti, najmä tie neoťukané!' },
+                    { time: '8:15', title: 'Divadlo — príchod Tanany', theater: true, text: 'Úvod totemovania od Tanany.' },
+                    {
+                        time: '8:30', title: 'Rozdeľovačka', bullets: [
+                            '1. kolo — na ihrisku je cca 7–8 stanovíšť, na každom animátor so zoznamom detí a ich zvieratami podľa skupinky; deti hľadajú svoju svorku, kŕdeľ či stádo a schádzajú sa pred pódiom pri svojom totemu.',
+                            '2. kolo — zvyšní animátori skupiniek sa roztrúsia po ihrisku, každý predvádza pohyb svojho zvieraťa (orol sa tvári, že lieta, medveď sa šúcha o strom…) a skupinka ich musí nájsť.',
+                            'Zvieratá: sova, los, mamut, bizón, havran, vydra, rys, liška, diviak, zajac.'
+                        ]
+                    },
+                    { time: '9:15', title: 'Divadlo a oznamy', theater: true, text: 'Kenai dostal totem. Predstavenie, táborové desatoro, WC, pitie, táborová pošta, odpadky, predstavenie kňazov, zdravotníčok, moderátora a org. tímu, predstavenie hymny.' },
+                    { time: '9:30', title: 'Formačky I.' },
+                    { time: '11:00', title: 'Sv. omša', text: 'Slúži organizačný tím.' },
+                    { time: '12:00', title: 'Obed a siesta', text: 'Cez siestu môžu skupinky dohnať, čo nestihli na Formačkách I.' },
+                    { time: '13:30', title: 'Prihlasovanie na dielničky', text: 'Animátori si na ihrisku spravia stanovištia podľa dielničiek (ideálne aj s transparentmi). Deti majú cca 5 minút na to, aby si ich pobehali a pozreli tie, ktoré ich zaujímajú, potom sa začne prihlasovanie — deti odovzdajú papierik so svojím menom príslušnej dielničke.' },
+                    { time: '14:00', title: 'Divadlo — Kenai hľadá kôš', theater: true, text: 'Aj celotáborová fotka!' },
+                    {
+                        time: '14:30', title: 'Stanoviská — príprava na stopovanie medveďa', bullets: [
+                            'Rýchlokurz stopárstva — priraďovanie stôp k zvieratám.',
+                            'Volanie divočiny — z nahrávky zvukov zvierat treba uhádnuť, koľkokrát zaznel medveď.',
+                            'Prechod cez rieku — skupinka prechádza na dvoch kartónoch, postupne presúva zadný kartón dopredu.',
+                            'V brlohu predátora — práca s vidličkami, lyžičkami, nožmi.',
+                            'Kamene nástrah — prechod cez šachovnicové pole po tajnej ceste, ktorú vie iba PA; za chybný krok dieťa stráca končatinu, po štyroch stratených je „KO“ (body za čo najmenej stratených končatín).',
+                            'Oprava hrádze — deti po jednom prenášajú papierové gule cez úsek na čas.',
+                            'Čistinka lovcov — skupinková fotka („odfoť sa alebo zomri!“).',
+                            'Roklina kriku — odosielateľ a prijímač si cez dva jogurtové tégliky spojené šnúrkou posielajú vetu, hodnotí sa správnosť.',
+                            'Prameň — „napi sa, lebo uvidíš“.',
+                            'Beh o život — prekážková dráha na čas.',
+                            'Visutý most — dieťa sa 10× zatočí okolo palice a prechádza po dvoch lanách, za každý krok vykročený mimo cestičky +5 sekúnd.'
+                        ]
+                    },
+                    { time: '16:00', title: 'Divadlo — boj s macom', theater: true, text: 'Sitka sa obetuje, Kenai ide pomstiť brata.' },
+                    { time: '16:20', title: 'Formačky II.', text: 'Reflexia dňa, rekapitulácia témy, časť PDS pre deti; vybrať kapitána skupinky a vysvetliť deťom, ako funguje PDS.' },
+                    { time: '16:45', title: 'Koniec dňa', text: 'Budiše, pošty, večerné slovko (6 · Ružová), oznamy pre deti a rodičov. Hodnotenie dňa, PDS.' },
+                ]
+            },
+            {
+                key: 'ut', dayName: 'Utorok', date: '7. 7.', theme: 'Okruh Kaplna, Jama', location: 'Kaplna',
+                quick: { zraz: '7:00 KD Kaplna', prichod: '7:45 kostol Kaplna', omsa: '8:00 Kaplna', obed: '12:00', koniec: '16:45 ihrisko Kaplna' },
+                jedalnicek: 'Vyprážaný bravčový rezeň, ryža, varené zemiaky, paradajkový šalát',
+                omsaSkupinka: '1 · Burgundy', vecerneSlovko: '7 · Kráľovská modrá',
+                schedule: [
+                    { time: '7:00', title: 'Stretnutie animátorov', text: 'KD Kaplna — raňajky, recap dňa.' },
+                    { time: '7:45', title: 'Zraz detí', text: 'Kostol Kaplna.' },
+                    { time: '8:00', title: 'Sv. omša', text: 'Slúži skupinka 1 · Burgundy, kostol Kaplna.' },
+                    { time: '9:00', title: 'Poradie a ranné oznamy', text: 'Internetová otázka.' },
+                    { time: '9:00', title: 'Divadlo — úvod do hry od Kenaia', theater: true },
+                    {
+                        time: '9:15', title: 'Formačky I. a Okruh po Kaplnej', text: 'Prvá polovica skupiniek má formačky (po prvej polhodinke vytiahnuť napr. veci na siestu), súbežne prebieha okruh po Kaplnej s týmito stanoviskami:', bullets: [
+                            'Okruh po Kaplnej — pri strome, majeri, alei a coopke sú vo výzdobe ihriska poschovávaní rôzni medvedíkovia (líšia sa vzhľadom či umiestnením); skupinka dostáva nápovedy, podľa ktorých má nájsť toho správneho.',
+                            'Kmeňová rada — zopakovanie mien, deti sa zoradia podľa abecedy podľa krstných mien (na čas); za splnenie úlohy dá šaman minihru — pomôcť získať farby na obrad dospelosti.',
+                            'Nakŕmenie nešťastných pocestných — deti „obetujú“ niečo na cestu (animátor môže mať v zálohe horalku), za odmenu dostanú nápovedu o medveďovi.',
+                            'Silná rieka — deti aj animátori sa náhodne pochytajú za ruky v strede, musia sa rozuzliť a potom takto prejsť cez cestu (meria sa čas rozuzlenia); dostanú aj chumáč srsti, ktorý napovie farbu medveďa.',
+                            'National geographic — treba byť ticho až po ďalšie stanovište (PA vyrušuje); dvaja „reportéri“ fotia napríklad nos medveďa a za odmenu dajú deťom fotku s jeho uchom alebo labou.',
+                            'Ako prežiť v divočine — PA ako skúsení stopári učia deti správanie pri stopovaní a kričia výstrahy: „Pozor orol!“ (ľahnúť na zem), „Pozor vlk!“ (schovať sa do 10 sekúnd), „Pozor had!“ (skočiť niekam), „Pozor voda!“ (vyzuť topánky, posledná výstraha); vypadne nápoveda, kde je medveď schovaný.',
+                            'Maskovanie — zdržujúce stanovište pri lesíku za tribúnou; deti vymýšľajú stratégiu nepozorovaného priblíženia k medveďovi (môžu sa správať ako zvieratá, maľovať si tvár, použiť prírodniny) a môžu to zdokumentovať fotkou. Toto stanovište zdržuje, kým jedna skupinka hľadá medveďa na tribúne — po splnení minihry môžu získať bonusové body.'
+                        ]
+                    },
+                    { time: '11:40', title: 'Divadlo — boj s macom', theater: true, text: 'Maco dead, premena; Denahi si myslí, že maco zabil Kenaia, a ide ho pomstiť.' },
+                    { time: '12:00', title: 'Obed a siesta' },
+                    { time: '13:30', title: 'Divadlo — Tatana v lese', theater: true, text: 'Kenai sa zobudí ako medveď, zistí, že rozumie zvieratám; losy, pád do pasce, spoznanie Kody.' },
+                    {
+                        time: '13:50', title: 'Celotáborová hra — Jama', text: 'Ihrisko predstavuje prierez hlbokou jamou. Skupinky si vyberú vodcu (najstaršie dieťa), ktorý zostáva so skupinkou na štarte, a postupujú cez štyri úrovne:', bullets: [
+                            'Úroveň Laná — deti získavajú papieriky hraním „chvostíkov“ s animátormi (výhra = papierik, prehra = vrátiť sa pre chvostík); skupinka potrebuje 2× počet detí papierikov.',
+                            'Úroveň Rebríky — prechádza sa len v trojiciach (dvaja vytvoria „stoličku“ a odnesú tretieho); na taktike skupinky je, či najprv nazbiera dosť papierikov, alebo deti posiela postupne.',
+                            'Úroveň Netopiere — tri „nory“ (ľahká/zelená, stredná/žltá, ťažká/červená) strážené PA-netopiermi; dieťa potrebuje získať po jednom papieriku z každej nory, chytené dieťa zostáva v kruhu, kým ho nevyslobodí niekto zo skupinky; deti s hotovými papierikmi môžu ďalej chytať voľne behajúcich PA pre bonusové body.',
+                            'Úroveň Výstup — celá skupinka si poľahne v rade a postupne, jeden po druhom, sa presúva na koniec, až sa celá skupinka dostane „von z jamy“.'
+                        ]
+                    },
+                    { time: '15:45', title: 'Divadlo — koniec, ľadová jaskyňa', theater: true, text: 'Začne sa podľa toho, ako sa vyvinie hra.' },
+                    { time: '16:00', title: 'Formačky II.', text: 'Reflexia dňa, rekapitulácia témy, PDS časť deti.' },
+                    { time: '16:20–16:45', title: 'Koniec dňa', text: 'Budiše, pošty, večerné slovko (7 · Kráľovská modrá), divadlo ak treba, oznamy pre deti a rodičov. Hodnotenie dňa, PDS.' },
+                ]
+            },
+            {
+                key: 'st', dayName: 'Streda', date: '8. 7.', theme: 'Skupinka proti skupinke, Mamuty', location: 'Kaplna',
+                quick: { zraz: '7:00 KD Kaplna', prichod: '7:45 kostol Kaplna', omsa: '8:00 Kaplna', obed: '12:00', koniec: '16:45 ihrisko Kaplna' },
+                jedalnicek: 'Rizoto s mäsom a zeleninou',
+                omsaSkupinka: '3 · Žltá', vecerneSlovko: '4 · Oranžová',
+                schedule: [
+                    { time: '7:00', title: 'Stretnutie animátorov', text: 'Raňajky, recap dňa.' },
+                    { time: '7:45', title: 'Zraz detí', text: 'Kostol Kaplna.' },
+                    { time: '8:00', title: 'Sv. omša', text: 'Slúži skupinka 3 · Žltá.' },
+                    { time: '9:00', title: 'Poradie a ranné oznamy', text: 'Internetová otázka.' },
+                    { time: '9:15', title: 'Formačky I.' },
+                    { time: '9:45', title: 'Divadlo — ráno losy', theater: true, text: 'Chudý-tučný, „on my way“.' },
+                    {
+                        time: '10:00', title: 'Skupinka proti skupinke', text: 'Príbehy Kody a Kenaia na ich ceste:', bullets: [
+                            'Loďky.',
+                            'Bobuľky — zbieranie bobúľ: na obe strany sa vysype rovnaký počet guličiek, skupinky súperia, kto skôr prehádže všetky zo súperovej strany na svoju (alebo kto má po časovom limite na svojej polovici viac).',
+                            'Indiánska palička.',
+                            'Piškvorky — sieť a poháriky.',
+                            'Signál — deti stoja v rade za sebou a držia sa za ramená; PA naraz obom skupinkám pošle signál stlačením pleca posledného dieťaťa, signál sa posúva dopredu a prvé dieťa musí buchnúť do fľaše, ktorú drží druhý PA (PA si signál vopred dohodnú, aby sa predišlo podvádzaniu).'
+                        ]
+                    },
+                    { time: '12:00', title: 'Obed a siesta' },
+                    { time: '13:30', title: 'Dielničky' },
+                    { time: '14:30', title: 'Divadlo — losy prichádzajú', theater: true, text: 'Utekajú pred lovcom, Kenai má nápad.' },
+                    { time: '14:40', title: 'Mamuty (ako bizóny)', text: 'Deti hádžu gule (predstavujúce ovocie) do mamuta; mamut si počíta, koľko ovocia zjedol — napríklad po 15 banánoch je už taký plný, že môže iba rýchlo chodiť, a deti ho môžu chytiť tak, že ho obkolesia v kruhu (10 detí, 5 a 5 z dvoch skupiniek). Hrá sa 4× po 15 minút.' },
+                    { time: '16:00', title: 'Divadlo — večerný rozhovor', theater: true, text: '„Vždy som chcel mať brata.“' },
+                    { time: '16:20', title: 'Formačky II.', text: 'Reflexia dňa, rekapitulácia témy, PDS časť deti.' },
+                    { time: '16:45', title: 'Koniec dňa', text: 'Budiše, pošty, večerné slovko (4 · Oranžová), divadlo ak treba, oznamy pre deti a rodičov. Hodnotenie dňa, PDS.' },
+                ]
+            },
+            {
+                key: 'st2', dayName: 'Štvrtok', date: '9. 7.', theme: 'Výlet — Svätý Jur, Biely Kameň', location: 'Báhoň → Svätý Jur',
+                quick: { zraz: '7:00 kostol Báhoň', prichod: '7:45 kostol Báhoň', omsa: '8:00 Báhoň', obed: 'vlastný', koniec: '17:30 stanica Báhoň' },
+                jedalnicek: 'Každý si zabezpečí suchý obed',
+                omsaSkupinka: 'Pomocní animátori', vecerneSlovko: '9 · Červená',
+                schedule: [
+                    { time: '7:00', title: 'Zraz animátorov', text: 'Kostol Báhoň.' },
+                    { time: '7:45', title: 'Zraz detí' },
+                    { time: '8:00', title: 'Sv. omša', text: 'Slúžia pomocní animátori, Báhoň.' },
+                    { time: '9:10', title: 'Divadlo', theater: true, text: 'Niečo sa spečuje, zobudenie, stratenie sa, hádka, odídu; losy zostanú pri mamutoch (možno).' },
+                    { time: '9:20', title: 'Presun na stanicu', text: 'Smer Bratislava. Vlak Báhoň 9:48 → Svätý Jur 10:05.' },
+                    {
+                        time: '10:20–10:40', title: 'Stanoviská po ceste — Doba ľadová', text: 'Postupne po dvojiciach. Na animátoroch je, či cestou hrajú aj paličkovú hru.', bullets: [
+                            'Kreš a Edy — pantomíma (bez zvukov): PA ukazuje zvieratá a deti hádajú čo najviac za minútu a pol (medveď, vlk, mamut, žaba, ryba, jeleň, zajac, kačka, veverička, sova, had, motýľ, ďateľ, ježko, netopier, bocian).',
+                            'Manny — deti sa postavia od najvyššieho po najmenšieho, urobia „chobot“ z rúk a takto si striedavo podávajú fľašu nad hlavou a medzi nohami.',
+                            'Sid — stratil Ňaňu a poprosí deti o pomoc; podľa zapísaných posledných pohybov musia napodobniť jej kroky (napr. 10 krokov šikmo s rukami nad hlavou, dvakrát si sadnúť, ísť za nosom, potknúť sa, vyskočiť na strom, zliezť, otočiť sa o 735°…). Po splnení všetkých krokov Ňaňa vyskočí z úkrytu.',
+                            'Skrat — za 2,5 minúty treba poschovávať 10 „orieškov“ (guľôčky).'
+                        ]
+                    },
+                    { time: '13:00', title: 'Divadlo — úvod hry', theater: true },
+                    { time: '13:00', title: 'Gejzíre (niečo za niečo)', text: 'Mapa každej skupinky je rozstrihaná na cca 30 očíslovaných dielikov, rozdelených medzi animátorov a PA po ihrisku. Deti musia nájsť, kto má dielik ich skupinky, a získať ho splnením jednoduchej úlohy (napr. 5 drepov, objatie, trojnásobný obeh animátora). Po ihrisku behajú aj „vybuchujúce gejzíry“ — PA v červenom, približne 1 gejzír na dvoch animátorov — ktorí naháňajú deti: keď si animátor odpočíta 20 rozdaných dielikov, „vybuchne“ a naháňa (na jeden výbuch chytí max. 5 detí). Ak gejzír chytí dieťa s dielikom, dieťa ho odovzdá a vráti sa do domčeka, dielik sa znovu rozdá inému animátorovi. Ak chytí dieťa bez dielika, to si sadne a čaká, kým ho dotykom vyslobodí niekto zo skupinky. Víťazí skupinka, ktorá ako prvá nazbiera všetky dieliky a poskladá mapu. (Ak treba hru urýchliť, gejzíre prestanú naháňať a deti len zbierajú dieliky.)' },
+                    { time: '14:30–15:30', title: 'Odchod skupín na vlak', text: '14:30 odchádza prvých 5 skupiniek pešo cez dedinu na vlak 15:51 (Báhoň 16:09) — cestou majú formačky a siestu, kým zvyšok tábora dorazí vlakom o hodinu neskôr. 15:30 odchádza zvyšných 5 skupiniek vlakom 16:51 → Báhoň 17:09. Divadlo prebehne v Báhoni: útek cez strom pred Denahim, Koda zacíti ťah lososov. Potitulková scéna — Ňaňa so Sidom: „Ňaňa sa zatúlala do zlej rozprávky!“', theater: true },
+                    { time: '17:30', title: 'Koniec dňa', text: 'Budiše, pošty, večerné slovko (9 · Červená), oznamy pre deti a rodičov. Hodnotenie dňa, PDS.' },
+                ]
+            },
+            {
+                key: 'pia', dayName: 'Piatok', date: '10. 7.', theme: 'Rekordy, vodné hry', location: 'Kaplna',
+                quick: { zraz: '7:00 Kaplna', prichod: '7:45 kostol Kaplna', omsa: '8:00 Kaplna', obed: '12:00', koniec: '16:45 ihrisko Kaplna' },
+                jedalnicek: 'Lievance s džemom',
+                omsaSkupinka: '2 · Pieskova', vecerneSlovko: '10 · Tmavozelená',
+                schedule: [
+                    { time: '7:00', title: 'Stretnutie animátorov' },
+                    { time: '7:45', title: 'Zraz detí' },
+                    { time: '8:00', title: 'Sv. omša', text: 'Slúži skupinka 2 · Pieskova, Kaplna.' },
+                    { time: '9:00', title: 'Divadlo — príchod na Ťah', theater: true, text: 'Familia víta. Poradie, internetová otázka.' },
+                    { time: '9:15', title: 'Formačky I.' },
+                    {
+                        time: '10:00', title: 'Rekordy — lovenie lososov', text: 'Ktorá skupinka naloví najviac „rýb“ (rekordov):', bullets: [
+                            'Lastovička — celá skupinka stojí na jednej nohe čo najdlhšie (čas).',
+                            'Loptička — podávanie loptičky v kruhu, ktorý sa zakaždým zväčšuje (počet).',
+                            'Ticho (čas).',
+                            'Cip-cip-cip — kameň, papier, nožnice (počet).',
+                            'Švihadlo — celá skupinka naraz preskakuje švihadlo (počet).',
+                            'Hula hop — celá skupinka prejde cez hula hoop za čo najkratší čas (čas).',
+                            'Bránky — streľba na bránku, dve úrovne podľa veku (počet).',
+                            'Topánky — kto sa najrýchlejšie vyzuje a znova obuje.',
+                            'Sudoku — riešenie na čas, zakaždým iné (čas).',
+                            'Rátanie — počítanie tak, aby dvaja naraz nepovedali rovnaké číslo (počet).',
+                            'Rybičky, nakrmte Pusinku — hádzanie loptičiek do koša, dve úrovne podľa veku (počet).',
+                            'Dráha — prekážková dráha na čas.',
+                            'Deka — skupinka na deke ju musí prevrátiť bez toho, aby niekto stúpil na zem (čas).'
+                        ]
+                    },
+                    { time: '12:00', title: 'Obed a siesta' },
+                    { time: '13:30', title: 'Dielničky' },
+                    {
+                        time: '14:30', title: 'Vodné hry — Medvedí aquapark', bullets: [
+                            'Celta.',
+                            'Korytnačka — deti nesú na chrbte štvorcovú nádobu s vodou po štvornožky na druhú stranu, kde ju animátor vyleje do nádoby (meria sa čas a množstvo).',
+                            'Podávanie fľaše.',
+                            'Kvíz.',
+                            'Uhádni farbu — animátor nad hlavou drží farebný pohárik, deti hádajú farbu; pri nesprávnom tipe ich PA oblejú.',
+                            'Lavór — deti držia nohami lavór s vodou a musia si vyzuť ponožky/sandálky bez vyliatia vody.',
+                            'Hádzanie balónikov cez plachtu.',
+                            'Rozosmievanie (časový limit).',
+                            'Napiť sa s vystretou rukou.',
+                            'Napiť sa a preklopiť pohárik tak, aby dopadol správne.',
+                            'Deravá rúra — plastová rúrka s dierami sa naplní vodou, deti rukami zapchávajú čo najviac dierok, aby preniesli čo najviac vody na druhú stranu.'
+                        ]
+                    },
+                    { time: '16:00', title: 'Formačky II.', text: 'Reflexia dňa, rekapitulácia témy, PDS časť deti.' },
+                    { time: '16:20', title: 'Divadlo — medvedie storky', theater: true },
+                    { time: '16:45', title: 'Koniec dňa', text: 'Budiše, pošty, večerné slovko (10 · Tmavozelená), oznamy pre deti a rodičov. PDS, hodnotenie.' },
+                ]
+            },
+            {
+                key: 'so', dayName: 'Sobota', date: '11. 7.', theme: 'Presun, Farby', location: 'Báhoň → Kaplna',
+                quick: { zraz: '7:00 kostol Báhoň', prichod: '7:45 kostol Báhoň', omsa: '8:00 Báhoň', obed: '12:00', koniec: '16:45 ihrisko Kaplna' },
+                jedalnicek: 'Kurací paprikáš, cestoviny',
+                omsaSkupinka: '8 · Bledomodrá', vecerneSlovko: '1 · Burgundy',
+                schedule: [
+                    { time: '7:00', title: 'Stretnutie animátorov' },
+                    { time: '7:45', title: 'Zraz detí' },
+                    { time: '8:00', title: 'Sv. omša', text: 'Slúži skupinka 8 · Bledomodrá, Báhoň.' },
+                    { time: '9:20', title: 'Divadlo — „Zabil som ti mamu“', theater: true, text: 'Rozhovor o mame, Koda odíde, Kenai odíde. Poradie, internetová otázka.' },
+                    {
+                        time: '9:30', title: 'Stanoviská — cesta zvierat', text: 'Vo štvrtok na výlete dostali mapu cesty so zvieratami. Skupinka dostane 20 ability bodov, ktoré si rozdelí do 4 kategórií: odvaha, sila, múdrosť, priateľstvo. Body si môžu na ceste aj dokupovať:', bullets: [
+                            'M — hádanka (+2)',
+                            'S — 60 drepov (+2)',
+                            'P — hra, kde na zemi musí ostať presný počet rúk a nôh (+2)',
+                            'O — prejsť kúsok so zavretými očami (+2)',
+                            'Zvieratá na ceste: 1. Netopier — 8 odvahy · 2. Jeleň — 8 múdrosti · 3. Ryby — 8 priateľstva · 4. Baran — 8 sily · 5. Havran — 10 múdrosti · 6. Vlk — 10 odvahy · 7. Orol — 10 priateľstva · 8. Mamut — 10 sily.',
+                            '9. Ňaňa — zážitkový prechod cez cestu: ak má skupinka dosť bodov, dostane 4 body na voľné rozdelenie; ak nemá, vyberie si úlohu z inej kategórie a získa 2 body. So skupinkou ide jeden PA, ktorý ich tajne sleduje a po hre ich ohodnotí (max. 5 bodov za každú kategóriu, podobne ako PDS).'
+                        ]
+                    },
+                    { time: '12:00', title: 'Obed' },
+                    { time: '13:30', title: 'Divadlo', theater: true, text: 'Losy sa pohádajú a udobria, Koda ide hľadať Kenaia, Denahiho zavolá Sitka hľadať Kenaia; Kenai prichádza na horu, hľadá Sitku, boj s Denahim.' },
+                    {
+                        time: '14:00', title: 'Farby (4–5 kôl)', bullets: [
+                            '1. kolo — klasika.',
+                            '2. kolo — klasika + Rutt a Tukk chodia po poli a môžu bez chytenia vziať dvom deťom papierik a odniesť ich do stredu k inej skupinke (kolo sa končí podľa celých kolečiek losov).',
+                            '3. kolo — „medveďko“ a lovec chodia ku skupinkám v pravidelných intervaloch; medveďko dáva dva papieriky, lovec nulu.',
+                            '4. kolo — chytajú deti, animátori im dávajú papieriky; deti si odtláčajú dlane na kartón vo farbe svojej skupinky (kartóny pripraviť vopred pred pódiom) a po odtlačení ruky sa môžu prezliecť.'
+                        ]
+                    },
+                    { time: '16:00', title: 'Divadlo — koniec boja', theater: true, text: 'Prichádza Sitka, Kenai sa zmení na človeka, na medveďa.' },
+                    { time: '16:20', title: 'Formačky II.', text: 'Reflexia dňa, rekapitulácia témy, PDS časť deti.' },
+                    { time: '16:45', title: 'Koniec dňa', text: 'Budiše, pošty, večerné slovko (1 · Burgundy), divadlo ak treba, oznamy pre deti a rodičov. PDS, hodnotenie — vyčistiť tribúnu (office, kulisy, kostýmy).' },
+                ]
+            },
+            {
+                key: 'ne', dayName: 'Nedeľa', date: '12. 7.', theme: 'Vyhodnotenie, fiesta', location: 'Kaplna',
+                quick: { zraz: '8:30 ihrisko Kaplna', prichod: '10:45 kostol Kaplna', omsa: '11:00 Kaplna', obed: 'guláš', koniec: '15:00 ihrisko Kaplna' },
+                jedalnicek: 'Guláš',
+                omsaSkupinka: '5 · Bledozelená', vecerneSlovko: 'Animátori',
+                schedule: [
+                    { time: '8:30', title: 'Stretnutie animátorov' },
+                    { time: '10:45', title: 'Zraz detí' },
+                    { time: '11:00', title: 'Sv. omša', text: 'Slúži skupinka 5 · Bledozelená.' },
+                    { time: '12:20', title: 'Divadlo — Kenai si dá labu na stenu', theater: true, text: 'Stena je poskladaná z kartónov s otlačkami detí.' },
+                    { time: '12:30', title: 'Guláš, formačky' },
+                    { time: '13:00', title: 'Vyhodnotenie poradia', text: 'Ďakovačky.' },
+                    { time: '14:00', title: 'Fiesta' },
+                    { time: '15:00', title: 'Divadielko, večerné slovko', theater: true },
+                    { time: '15:30', title: 'Koniec' },
+                ]
+            },
+        ];
+
+        /* ───────── Render: day pills ───────── */
+        const pillsWrap = document.getElementById('day-pills');
+        DAYS.forEach((d, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'day-pill' + (i === 0 ? ' active' : '') + ' bg-white border-2 border-forest-200 text-forest-700 text-xs sm:text-sm font-bold uppercase tracking-wider px-4 py-2 rounded-full';
+            btn.dataset.key = d.key;
+            btn.innerHTML = `${d.dayName} <span class="opacity-60 font-normal">${d.date}</span>`;
+            btn.addEventListener('click', () => selectDay(d.key));
+            pillsWrap.appendChild(btn);
+        });
+
+        function escapeHtml(s) {
+            return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function renderDay(day) {
+            const wrap = document.getElementById('day-content');
+            const quickItems = [
+                { label: 'Zraz', value: day.quick.zraz, icon: '🐾' },
+                { label: 'Príchod detí', value: day.quick.prichod, icon: '🏕️' },
+                { label: 'Sv. omša', value: day.quick.omsa, icon: '⛪' },
+                { label: 'Obed', value: day.quick.obed, icon: '🍽️' },
+                { label: 'Koniec', value: day.quick.koniec, icon: '🌇' },
+            ];
+
+            const quickHtml = quickItems.map(q => `
+                <div class="stat-card bg-white border border-forest-200/60 rounded-xl px-3 py-3.5 text-center">
+                    <div class="text-lg mb-1">${q.icon}</div>
+                    <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-forest-400 mb-1">${q.label}</div>
+                    <div class="font-display font-semibold text-forest-900 text-xs sm:text-sm leading-snug">${escapeHtml(q.value)}</div>
+                </div>
+            `).join('');
+
+            const scheduleHtml = day.schedule.map(item => `
+                <div class="timeline-item mb-5 ${item.theater ? 'theater' : ''}">
+                    <div class="timeline-dot">${item.theater ? '🎭' : '🐻'}</div>
+                    <div class="timeline-card ${item.theater ? 'theater' : ''} px-4 py-3.5 sm:px-5 sm:py-4">
+                        <div class="flex items-baseline gap-2.5 flex-wrap mb-1">
+                            <span class="font-display font-bold text-earth-700 text-sm sm:text-base shrink-0">${escapeHtml(item.time)}</span>
+                            <span class="font-display font-semibold text-forest-900 text-sm sm:text-base">${escapeHtml(item.title)}</span>
+                        </div>
+                        ${item.text ? `<p class="text-forest-600 text-xs sm:text-sm leading-relaxed mt-1">${escapeHtml(item.text)}</p>` : ''}
+                        ${item.bullets ? `<ul class="bullet-list text-forest-600 text-xs sm:text-sm leading-relaxed mt-2 space-y-1.5">${item.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul>` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            wrap.innerHTML = `
+                <div class="text-center mb-7">
+                    <span class="inline-flex items-center gap-3 text-earth-600 text-xs font-bold uppercase tracking-[0.3em]">
+                        <span class="hairline w-8"></span> ${escapeHtml(day.dayName)} ${escapeHtml(day.date)} <span class="hairline w-8"></span>
+                    </span>
+                    <h2 class="font-display text-2xl md:text-3xl font-semibold text-forest-900 mt-3">${escapeHtml(day.theme)}</h2>
+                    <p class="text-forest-400 text-sm mt-1">${escapeHtml(day.location)}</p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-6">
+                    ${quickHtml}
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
+                    <div class="bg-earth-50 border border-earth-200/70 rounded-xl px-5 py-4 flex items-center gap-3">
+                        <span class="text-xl">🍲</span>
+                        <div>
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-earth-600">Jedálniček</div>
+                            <div class="font-display font-semibold text-forest-900 text-sm">${escapeHtml(day.jedalnicek)}</div>
+                        </div>
+                    </div>
+                    <div class="bg-forest-50 border border-forest-200/70 rounded-xl px-5 py-4 flex items-center gap-3">
+                        <span class="text-xl">🌙</span>
+                        <div>
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-forest-500">Slúži omšu / večerné slovko</div>
+                            <div class="font-display font-semibold text-forest-900 text-sm">${escapeHtml(day.omsaSkupinka)} <span class="text-forest-400">/</span> ${escapeHtml(day.vecerneSlovko)}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ornate-card bg-cream-50 border border-forest-200/60 rounded-sm shadow-[0_1px_3px_rgba(30,58,30,0.06)]">
+                    <span class="ornate-corner absolute -top-px -left-px border-t-2 border-l-2"></span>
+                    <span class="ornate-corner absolute -top-px -right-px border-t-2 border-r-2"></span>
+                    <span class="ornate-corner absolute -bottom-px -left-px border-b-2 border-l-2"></span>
+                    <span class="ornate-corner absolute -bottom-px -right-px border-b-2 border-r-2"></span>
+                    <div class="px-4 py-7 sm:px-7 sm:py-9 md:px-9 md:py-10">
+                        <div class="timeline">${scheduleHtml}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectDay(key) {
+            document.querySelectorAll('.day-pill').forEach(b => b.classList.toggle('active', b.dataset.key === key));
+            const day = DAYS.find(d => d.key === key);
+            const wrap = document.getElementById('day-content');
+            wrap.classList.add('swapping');
+            setTimeout(() => {
+                renderDay(day);
+                wrap.classList.remove('swapping');
+            }, 150);
+        }
+
+        selectDay(DAYS[0].key);
+
+        /* ───────── Záložný plán štvrtka ───────── */
+        const BACKUP_THURSDAY = {
+            quick: { zraz: '7:00 kostol Báhoň', prichod: '7:45 kostol Báhoň', omsa: '8:00 Báhoň', obed: 'vlastný', koniec: '16:30 stanica Báhoň' },
+            schedule: [
+                { time: '7:00', title: 'Zraz animátorov', text: 'Kostol Báhoň.' },
+                { time: '7:45', title: 'Zraz detí' },
+                { time: '8:00', title: 'Sv. omša', text: 'Slúžia pomocní animátori, Báhoň.' },
+                { time: '9:00', title: 'Presun na stanicu', text: 'Smer Bratislava. Vlak Báhoň 9:28 → Svätý Jur 9:47 (o niečo skorší ako v hlavnom pláne).' },
+                { time: '9:50', title: 'Poradie, hymna', text: 'Internetová otázka.' },
+                { time: '10:00', title: 'Divadlo — zobudenie na mamutoch', theater: true, text: 'Zablúdili sme, hádka.' },
+                {
+                    time: '10:20–10:40', title: 'Stanoviská po ceste — Doba ľadová', text: 'Postupne po dvojiciach. Na animátoroch je, či cestou hrajú aj paličkovú hru.', bullets: [
+                        'Kreš a Edy — pantomíma (bez zvukov): PA ukazuje zvieratá a deti hádajú čo najviac za minútu a pol (medveď, vlk, mamut, žaba, ryba, jeleň, zajac, kačka, veverička, sova, had, motýľ, ďateľ, ježko, netopier, bocian).',
+                        'Manny — deti sa postavia od najvyššieho po najmenšieho, urobia „chobot“ z rúk a takto si striedavo podávajú fľašu nad hlavou a medzi nohami.',
+                        'Sid — stratil Ňaňu a poprosí deti o pomoc; podľa zapísaných posledných pohybov musia napodobniť jej kroky. Po splnení všetkých krokov Ňaňa vyskočí z úkrytu.',
+                        'Skrat — za 2,5 minúty treba poschovávať 10 „orieškov“ (guľôčky).'
+                    ]
+                },
+                { time: '12:00', title: 'Divadlo — úvod hry', theater: true, text: 'Barany, gejzíre.' },
+                { time: '12:00', title: 'Gejzíre (niečo za niečo)', text: 'Rovnaká hra ako v hlavnom pláne — mapa každej skupinky je rozstrihaná na cca 30 dielikov, deti ich zbierajú od animátorov splnením jednoduchej úlohy, pričom sa im v tom snažia zabrániť „vybuchujúce gejzíry“ (PA v červenom). Víťazí skupinka, ktorá ako prvá poskladá celú mapu. V záložnom pláne sa hrá už od obeda, aby zvyšok dňa vyšiel skorší odchod.' },
+                { time: '14:00', title: 'Divadlo — útek cez strom', theater: true, text: 'Pred Denahim, Koda zacíti ťah lososov. Budiše, pošty, večerné slovko (9 · Červená), oznamy pre deti a rodičov.' },
+                { time: '14:30', title: 'Odchod dole cez dedinu', text: 'Na vlak 15:51 (Báhoň 16:09) — skorší odchod ako v hlavnom pláne (kde sa skupiny delili na dve vlny).' },
+                { time: '16:30', title: 'Koniec dňa', text: 'Stanica Báhoň. Oznamy pre rodičov: v piatok vodné hry. Hodnotenie dňa, PDS.' },
+            ]
+        };
+
+        function renderBackupThursday() {
+            const quickItems = [
+                { label: 'Zraz', value: BACKUP_THURSDAY.quick.zraz, icon: '🐾' },
+                { label: 'Príchod detí', value: BACKUP_THURSDAY.quick.prichod, icon: '🏕️' },
+                { label: 'Sv. omša', value: BACKUP_THURSDAY.quick.omsa, icon: '⛪' },
+                { label: 'Obed', value: BACKUP_THURSDAY.quick.obed, icon: '🍽️' },
+                { label: 'Koniec', value: BACKUP_THURSDAY.quick.koniec, icon: '🌇' },
+            ];
+            document.getElementById('backup-quick').innerHTML = quickItems.map(q => `
+                <div class="stat-card bg-white border border-forest-200/60 rounded-xl px-3 py-3.5 text-center">
+                    <div class="text-lg mb-1">${q.icon}</div>
+                    <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-forest-400 mb-1">${q.label}</div>
+                    <div class="font-display font-semibold text-forest-900 text-xs sm:text-sm leading-snug">${escapeHtml(q.value)}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('backup-timeline').innerHTML = BACKUP_THURSDAY.schedule.map(item => `
+                <div class="timeline-item mb-5 ${item.theater ? 'theater' : ''}">
+                    <div class="timeline-dot">${item.theater ? '🎭' : '🐻'}</div>
+                    <div class="timeline-card ${item.theater ? 'theater' : ''} px-4 py-3.5 sm:px-5 sm:py-4">
+                        <div class="flex items-baseline gap-2.5 flex-wrap mb-1">
+                            <span class="font-display font-bold text-earth-700 text-sm sm:text-base shrink-0">${escapeHtml(item.time)}</span>
+                            <span class="font-display font-semibold text-forest-900 text-sm sm:text-base">${escapeHtml(item.title)}</span>
+                        </div>
+                        ${item.text ? `<p class="text-forest-600 text-xs sm:text-sm leading-relaxed mt-1">${escapeHtml(item.text)}</p>` : ''}
+                        ${item.bullets ? `<ul class="bullet-list text-forest-600 text-xs sm:text-sm leading-relaxed mt-2 space-y-1.5">${item.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+        renderBackupThursday();
+
+        /* ───────── Render: groups ───────── */
+        const groupGrid = document.getElementById('group-grid');
+        GROUPS.forEach(g => {
+            const card = document.createElement('div');
+            card.className = 'group-card rounded-2xl overflow-hidden border border-forest-200/50 bg-white';
+            card.innerHTML = `
+                <div class="px-5 py-4 flex items-center gap-3" style="background:${g.hex};">
+                    <span class="text-2xl">${g.emoji}</span>
+                    <div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider ${g.light ? 'text-white/70' : 'text-black/50'}">Skupinka ${g.num}</div>
+                        <div class="font-display font-bold text-base ${g.light ? 'text-white' : 'text-black/85'}">${g.name} <span class="font-normal opacity-80">— ${g.animal}</span></div>
+                    </div>
+                </div>
+                <div class="px-5 py-4 space-y-1.5">
+                    ${g.leaders.map(n => `<p class="text-forest-700 text-sm">${escapeHtml(n)}</p>`).join('')}
+                </div>
+            `;
+            groupGrid.appendChild(card);
+        });
+
+        /* ───────── Render: org + special ───────── */
+        function renderRoleList(targetId, data) {
+            const target = document.getElementById(targetId);
+            data.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'py-3 flex items-start justify-between gap-3';
+                row.innerHTML = `
+                    <span class="text-forest-500 text-sm shrink-0">${escapeHtml(item.role)}</span>
+                    <span class="font-display font-semibold text-forest-900 text-sm text-right">${escapeHtml(item.names)}</span>
+                `;
+                target.appendChild(row);
+            });
+        }
+        renderRoleList('org-list', ORG_TEAM);
+        renderRoleList('special-list', SPECIAL_ROLES);
+
+        /* ───────── Render: dielničky ───────── */
+        const dielnickyGrid = document.getElementById('dielnicky-grid');
+        DIELNICKY.forEach(d => {
+            const card = document.createElement('div');
+            card.className = 'bg-white border border-forest-200/60 rounded-xl px-5 py-4';
+            card.innerHTML = `
+                <p class="font-display font-semibold text-forest-900 text-sm">${escapeHtml(d.name)}</p>
+                <p class="text-forest-500 text-sm mt-1">${escapeHtml(d.people)}</p>
+            `;
+            dielnickyGrid.appendChild(card);
+        });
+
+        /* ───────── Lightbox ───────── */
+        const lightbox = document.getElementById('img-lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        document.querySelectorAll('.img-open-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                lightboxImg.src = btn.dataset.src;
+                lightbox.classList.add('open');
+            });
+        });
+        lightbox.addEventListener('click', () => lightbox.classList.remove('open'));
+
+        /* ───────── Scroll progress ───────── */
+        window.addEventListener('scroll', () => {
+            const total = document.documentElement.scrollHeight - window.innerHeight;
+            document.getElementById('progress-bar').style.width = (window.scrollY / total * 100) + '%';
+        });
+
+        /* ───────── Back to top ───────── */
+        const btt = document.getElementById('back-to-top');
+        window.addEventListener('scroll', () => btt.classList.toggle('visible', window.scrollY > 400));
+        btt.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        /* ───────── Nav scroll ───────── */
+        const nav = document.querySelector('nav');
+        window.addEventListener('scroll', () => {
+            nav.classList.toggle('shadow-xl', window.scrollY > 50);
+            nav.classList.toggle('bg-forest-900', window.scrollY > 50);
+            nav.classList.toggle('bg-forest-800/95', window.scrollY <= 50);
+        });
+
+        /* ───────── Mobile menu ───────── */
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        let open = false;
+        btn.addEventListener('click', () => {
+            open = !open;
+            menu.classList.toggle('open', open);
+            btn.classList.toggle('ham-open', open);
+        });
+        menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+            open = false; menu.classList.remove('open'); btn.classList.remove('ham-open');
+        }));
+
+        /* ───────── Intersection Observer ───────── */
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+        }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+
+</html>

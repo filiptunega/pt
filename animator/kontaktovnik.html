@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="sk" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kontaktovník - Medvedí bratia 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        forest: { 50: '#f6f7f4', 100: '#e3e7de', 200: '#c7d0be', 300: '#a3b296', 400: '#7f9471', 500: '#627856', 600: '#4c5f43', 700: '#3d4b37', 800: '#1e3a1e', 900: '#152714' },
+                        earth: { 50: '#faf6f1', 100: '#f0e6d8', 200: '#e1ccb0', 300: '#d1ad82', 400: '#c4925d', 500: '#b87d4a', 600: '#a5663e', 700: '#894f35', 800: '#704231', 900: '#5c382a' },
+                        cream: { 50: '#fdfcf9', 100: '#f9f6ef', 200: '#f3ecdd', 300: '#e9ddc4', 400: '#dcc9a3' }
+                    },
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            overflow-x: hidden;
+        }
+
+        body.loaded {
+            opacity: 1;
+        }
+
+        html {
+            overflow-x: clip;
+        }
+
+        .hero-mini {
+            background-image: linear-gradient(to bottom, rgba(30, 58, 30, 0.85), rgba(30, 58, 30, 0.95)), url('images/hero-bg.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .font-display {
+            font-family: 'Fraunces', serif;
+        }
+
+        /* Scroll reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(36px);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Nav link underline */
+        .nav-link {
+            position: relative;
+            padding-bottom: 2px;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            width: 0;
+            background: #d1ad82;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Hero text */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-title {
+            animation: fadeInDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+        }
+
+        .hero-sub {
+            animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+        }
+
+        /* Hairline gold rule */
+        .hairline {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(209, 173, 130, 0.6), transparent);
+        }
+
+        .hairline-solid {
+            height: 1px;
+            background: rgba(112, 66, 49, 0.12);
+        }
+
+        /* Search input */
+        .search-wrap {
+            position: relative;
+            transition: box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .search-wrap:focus-within {
+            border-color: rgba(209, 173, 130, 0.7);
+            box-shadow: 0 8px 24px rgba(30, 58, 30, 0.08);
+        }
+
+        #search-input::placeholder {
+            color: #a3b296;
+        }
+
+        /* Role filter pills */
+        .role-pill {
+            transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .role-pill:hover {
+            transform: translateY(-1px);
+        }
+
+        .role-pill.active-AS {
+            background: #1e3a1e;
+            color: #fdfcf9;
+            border-color: #1e3a1e;
+        }
+
+        .role-pill.active-PA {
+            background: #704231;
+            color: #fdfcf9;
+            border-color: #704231;
+        }
+
+        .role-pill.active-ORG {
+            background: #b87d4a;
+            color: #fdfcf9;
+            border-color: #b87d4a;
+        }
+
+        .role-pill.active-ALL {
+            background: #3d4b37;
+            color: #fdfcf9;
+            border-color: #3d4b37;
+        }
+
+        /* Contact row */
+        .contact-row {
+            transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+        }
+
+        .contact-row:hover {
+            background-color: rgba(246, 247, 244, 0.9);
+            border-color: rgba(209, 173, 130, 0.5);
+        }
+
+        /* Role tag dot */
+        .role-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .role-dot-AS {
+            background: #1e3a1e;
+        }
+
+        .role-dot-PA {
+            background: #704231;
+        }
+
+        .role-dot-ORG {
+            background: #b87d4a;
+        }
+
+        .role-badge {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .role-badge-AS {
+            background: rgba(30, 58, 30, 0.08);
+            color: #1e3a1e;
+        }
+
+        .role-badge-PA {
+            background: rgba(112, 66, 49, 0.08);
+            color: #704231;
+        }
+
+        .role-badge-ORG {
+            background: rgba(184, 125, 74, 0.12);
+            color: #894f35;
+        }
+
+        /* Call button */
+        .call-btn {
+            transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .call-btn:hover {
+            background-color: #1e3a1e;
+            transform: scale(1.06);
+            box-shadow: 0 6px 16px rgba(30, 58, 30, 0.25);
+        }
+
+        .call-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Empty state */
+        #empty-state {
+            display: none;
+        }
+
+        #empty-state.show {
+            display: flex;
+        }
+
+        /* Count badge */
+        .count-badge {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Button */
+        .btn-press {
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+        }
+
+        .btn-press:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+        }
+
+        .btn-press:active {
+            transform: scale(0.97);
+        }
+
+        /* Progress bar */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, #b87d4a, #d1ad82);
+            z-index: 9999;
+            transition: width 0.1s linear;
+        }
+
+        /* Back to top */
+        #back-to-top {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 48px;
+            height: 48px;
+            background: #1e3a1e;
+            color: #e9ddc4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            cursor: pointer;
+            transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s;
+            z-index: 100;
+            box-shadow: 0 4px 16px rgba(30, 58, 30, 0.4);
+        }
+
+        #back-to-top.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #back-to-top:hover {
+            background: #b87d4a;
+            transform: translateY(-4px) scale(1.08);
+        }
+
+        /* Mobile menu slide */
+        #mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
+            opacity: 0;
+        }
+
+        #mobile-menu.open {
+            max-height: 400px;
+            opacity: 1;
+        }
+
+        .ham-line {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background: currentColor;
+            border-radius: 2px;
+            transition: transform 0.3s ease, opacity 0.3s;
+            transform-origin: center;
+        }
+
+        .ham-open .ham-top {
+            transform: translateY(8px) rotate(45deg);
+        }
+
+        .ham-open .ham-mid {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+
+        .ham-open .ham-bot {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
+        /* Social */
+        .social-btn {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s, box-shadow 0.2s;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-4px) scale(1.12);
+            box-shadow: 0 8px 20px rgba(184, 125, 74, 0.3);
+        }
+
+        /* Stagger delays */
+        .d0 {
+            transition-delay: 0s
+        }
+
+        .d1 {
+            transition-delay: .1s
+        }
+
+        .d2 {
+            transition-delay: .2s
+        }
+
+        .d3 {
+            transition-delay: .3s
+        }
+
+        .d4 {
+            transition-delay: .4s
+        }
+
+        .d5 {
+            transition-delay: .5s
+        }
+
+        .d6 {
+            transition-delay: .6s
+        }
+    </style>
+</head>
+
+<body class="bg-cream-50 text-forest-900 font-sans antialiased">
+
+    <div id="progress-bar"></div>
+
+    <button id="back-to-top" aria-label="Späť nahor">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7" />
+        </svg>
+    </button>
+
+    <nav
+        class="fixed top-0 left-0 right-0 z-50 bg-forest-800/95 backdrop-blur-sm shadow-lg transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <a href="index.html" class="flex items-center gap-2 group z-50">
+                    <span
+                        class="text-2xl md:text-3xl transition-transform group-hover:rotate-12 duration-300 inline-block">🐻</span>
+                    <span
+                        class="text-lg sm:text-xl md:text-2xl font-bold text-cream-100 group-hover:text-earth-300 transition-colors duration-300">Medvedí
+                        bratia - PT2026</span>
+                </a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html"
+                        class="nav-link text-cream-200 hover:text-earth-300 transition-colors font-medium">Rozcestník</a>
+                    <a href="kontaktovnik.html"
+                        class="text-earth-300 font-medium relative pb-1 border-b-2 border-earth-300">Kontaktovník</a>
+                    <a href="itinerar.html"
+                        class="nav-link text-cream-200 hover:text-earth-300 transition-colors font-medium">Itinerár</a>
+                    <a href="skupinky.html"
+                        class="nav-link text-cream-200 hover:text-earth-300 transition-colors font-medium">Skupinky</a>
+                </div>
+                <button id="mobile-menu-btn"
+                    class="md:hidden text-cream-100 p-2 hover:bg-forest-700 rounded-lg transition-colors z-50 flex flex-col gap-1.5"
+                    aria-label="Menu">
+                    <span class="ham-line ham-top"></span>
+                    <span class="ham-line ham-mid"></span>
+                    <span class="ham-line ham-bot"></span>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="md:hidden bg-forest-800 border-t border-forest-700 overflow-hidden">
+            <div class="px-4 py-4 space-y-2">
+                <a href="index.html"
+                    class="block text-cream-200 hover:text-earth-300 transition-colors font-medium text-lg py-3 border-b border-forest-700/50 hover:pl-2 duration-200">Rozcestník</a>
+                <a href="kontaktovnik.html"
+                    class="block text-earth-300 font-medium text-lg py-3 border-b border-forest-700/50">Kontaktovník</a>
+                <a href="itinerar.html"
+                    class="block text-cream-200 hover:text-earth-300 transition-colors font-medium text-lg py-3 border-b border-forest-700/50 hover:pl-2 duration-200">Itinerár</a>
+                <a href="skupinky.html"
+                    class="block text-cream-200 hover:text-earth-300 transition-colors font-medium text-lg py-3 border-b border-forest-700/50 hover:pl-2 duration-200">Skupinky</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-mini pt-32 pb-16 md:pt-40 md:pb-24 text-center overflow-hidden">
+        <div class="max-w-5xl mx-auto px-4">
+            <span
+                class="hero-sub inline-block text-earth-300 text-xs font-bold uppercase tracking-[0.35em] mb-4">Pridedínsky
+                tábor 2026</span>
+            <h1 class="hero-title font-display text-5xl md:text-6xl font-semibold text-white mb-5 tracking-tight">
+                Kontakto<span class="italic" style="color:#d1ad82">vník</span>
+            </h1>
+            <div class="hero-sub flex items-center justify-center gap-3 mb-5">
+                <span class="hairline w-12"></span>
+                <span class="text-earth-300 text-lg">🐻</span>
+                <span class="hairline w-12"></span>
+            </div>
+            <p class="hero-sub font-display italic text-cream-200 text-lg max-w-xl mx-auto opacity-90">
+                "V svorke je sila. Tu nájdeš každého, kto k nej patrí."
+            </p>
+        </div>
+    </header>
+
+    <!-- Search + filters -->
+    <section class="py-10 md:py-12">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="reveal">
+                <!-- Search -->
+                <div
+                    class="search-wrap bg-white border-2 border-forest-100 rounded-2xl flex items-center gap-3 px-5 py-3.5 mb-5">
+                    <svg class="w-5 h-5 text-forest-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                    </svg>
+                    <input id="search-input" type="text" placeholder="Hľadať podľa mena, role alebo čísla…"
+                        class="flex-1 bg-transparent outline-none text-forest-900 placeholder:text-forest-300 text-base sm:text-lg"
+                        autocomplete="off">
+                    <button id="search-clear" class="hidden text-forest-300 hover:text-earth-600 transition-colors p-1"
+                        aria-label="Vymazať">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Role filter pills -->
+                <div class="flex flex-wrap items-center justify-center gap-2.5">
+                    <button data-role="ALL"
+                        class="role-pill active-ALL bg-forest-900 text-cream-50 border-2 border-forest-900 text-xs sm:text-sm font-bold uppercase tracking-wider px-4 py-2 rounded-full">
+                        Všetci <span class="count-badge opacity-70" id="count-ALL"></span>
+                    </button>
+                    <button data-role="AS"
+                        class="role-pill bg-white border-2 border-forest-200 text-forest-700 text-xs sm:text-sm font-bold uppercase tracking-wider px-4 py-2 rounded-full">
+                        Animátori <span class="count-badge opacity-60" id="count-AS"></span>
+                    </button>
+                    <button data-role="PA"
+                        class="role-pill bg-white border-2 border-forest-200 text-forest-700 text-xs sm:text-sm font-bold uppercase tracking-wider px-4 py-2 rounded-full">
+                        Pomocní animátori <span class="count-badge opacity-60" id="count-PA"></span>
+                    </button>
+                    <button data-role="ORG"
+                        class="role-pill bg-white border-2 border-forest-200 text-forest-700 text-xs sm:text-sm font-bold uppercase tracking-wider px-4 py-2 rounded-full">
+                        Organizačný tím <span class="count-badge opacity-60" id="count-ORG"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact list -->
+    <section class="pb-16 md:pb-20">
+        <div class="max-w-4xl mx-auto px-4">
+            <div
+                class="reveal bg-cream-50 border border-forest-200/60 rounded-sm shadow-[0_1px_3px_rgba(30,58,30,0.06)] relative">
+                <span class="absolute -top-px -left-px w-[18px] h-[18px] border-t-2 border-l-2"
+                    style="border-color:#d1ad82;"></span>
+                <span class="absolute -top-px -right-px w-[18px] h-[18px] border-t-2 border-r-2"
+                    style="border-color:#d1ad82;"></span>
+                <span class="absolute -bottom-px -left-px w-[18px] h-[18px] border-b-2 border-l-2"
+                    style="border-color:#d1ad82;"></span>
+                <span class="absolute -bottom-px -right-px w-[18px] h-[18px] border-b-2 border-r-2"
+                    style="border-color:#d1ad82;"></span>
+
+                <div class="px-4 py-8 sm:px-8 sm:py-10 md:px-10 md:py-12">
+                    <div id="contact-list" class="divide-y divide-forest-100"></div>
+                    <div id="empty-state" class="flex-col items-center text-center py-12">
+                        <span class="text-4xl mb-3">🔍</span>
+                        <p class="font-display text-lg text-forest-700 italic">Nikoho sme nenašli.</p>
+                        <p class="text-forest-400 text-sm mt-1">Skús iné meno alebo zmeň filter.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Link to Skupinky page -->
+    <section class="py-12 md:py-16 bg-forest-50/60 border-y border-forest-100">
+        <div class="max-w-2xl mx-auto px-4 text-center reveal">
+            <span class="inline-flex items-center gap-3 text-earth-600 text-xs font-bold uppercase tracking-[0.3em]">
+                <span class="hairline w-8"></span> Detské skupinky <span class="hairline w-8"></span>
+            </span>
+            <h2 class="font-display text-2xl md:text-3xl font-semibold text-forest-900 mt-4 mb-5">Hľadáš, kto patrí ku
+                komu?</h2>
+            <a href="skupinky.html"
+                class="btn-press inline-flex items-center gap-2 bg-forest-900 text-cream-50 text-sm font-bold uppercase tracking-wider px-7 py-3.5 rounded-full">
+                Zobraziť skupinky
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7-7 7M21 12H3" />
+                </svg>
+            </a>
+        </div>
+    </section>
+
+    <section class="py-12 bg-forest-900 text-white overflow-hidden relative">
+        <div class="max-w-4xl mx-auto px-4 text-center reveal">
+            <h2 class="text-xl md:text-2xl font-bold mb-4 flex items-center justify-center gap-2">
+                <span>ℹ️</span> Ako fungujú skratky
+            </h2>
+            <p class="text-forest-300 max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
+                <span class="text-earth-300 font-semibold">AS</span> — animátor skupinky, vedie svoju vlastnú detskú
+                skupinku počas celého tábora.
+                <span class="text-earth-300 font-semibold">PA</span> — pomocný animátor, pomáha s programom a dozorom.
+                <span class="text-earth-300 font-semibold">ORG</span> — organizačný tím, ktorý má na starosti chod
+                celého tábora.
+            </p>
+        </div>
+    </section>
+
+    <footer class="bg-forest-900 text-forest-200 py-10 sm:py-16 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-64 h-64 bg-forest-800/30 rounded-full -translate-x-1/2 -translate-y-1/2">
+        </div>
+        <div class="absolute bottom-0 right-0 w-48 h-48 bg-earth-600/10 rounded-full translate-x-1/3 translate-y-1/3">
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative reveal">
+            <div class="flex flex-col items-center gap-8">
+                <a href="https://kaplna.domka.sk/" class="flex flex-col items-center gap-3 sm:gap-4 group">
+                    <div
+                        class="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden ring-4 ring-earth-500/30 group-hover:ring-earth-500/60 group-hover:scale-105 transition-all duration-300 shadow-lg">
+                        <img src="images/logo_kaplna.png" alt="Kaplná domka logo" class="w-full h-full object-cover">
+                    </div>
+                    <span
+                        class="text-xl sm:text-2xl font-bold text-cream-100 group-hover:text-earth-300 transition-colors duration-300">Domka
+                        Kaplna</span>
+                </a>
+                <div class="flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
+                    <div class="flex gap-4">
+                        <a href="https://www.facebook.com/kaplna.mladych"
+                            class="social-btn w-10 h-10 sm:w-12 sm:h-12 bg-forest-800 hover:bg-earth-600 rounded-full flex items-center justify-center"
+                            aria-label="Facebook">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M18.77,7.46H14.5v-1.9c0-.9.6-1.1,1-1.1h3V.5h-4.33C10.24.5,9.5,3.44,9.5,5.32v2.15h-3v4h3v12h5v-12h3.85l.42-4Z" />
+                            </svg>
+                        </a>
+                        <a href="https://www.instagram.com/kaplna_mladych/"
+                            class="social-btn w-10 h-10 sm:w-12 sm:h-12 bg-forest-800 hover:bg-earth-600 rounded-full flex items-center justify-center"
+                            aria-label="Instagram">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M12,2.16c3.2,0,3.58,0,4.85.07,3.25.15,4.77,1.69,4.92,4.92.06,1.27.07,1.65.07,4.85s0,3.58-.07,4.85c-.15,3.23-1.66,4.77-4.92,4.92-1.27.06-1.65.07-4.85.07s-3.58,0-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92-.06-1.27-.07-1.65-.07-4.85s0-3.58.07-4.85C2.38,3.92,3.9,2.38,7.15,2.23,8.42,2.18,8.8,2.16,12,2.16ZM12,0C8.74,0,8.33,0,7.05.07c-4.27.2-6.78,2.71-7,7C0,8.33,0,8.74,0,12s0,3.67.07,4.95c.2,4.27,2.71,6.78,7,7C8.33,24,8.74,24,12,24s3.67,0,4.95-.07c4.27-.2,6.78-2.71,7-7C24,15.67,24,15.26,24,12s0-3.67-.07-4.95c-.2-4.27-2.71-6.78-7-7C15.67,0,15.26,0,12,0Zm0,5.84A6.16,6.16,0,1,0,18.16,12,6.16,6.16,0,0,0,12,5.84ZM12,16a4,4,0,1,1,4-4A4,4,0,0,1,12,16ZM18.41,4.15a1.44,1.44,0,1,0,1.44,1.44A1.44,1.44,0,0,0,18.41,4.15Z" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-forest-700/50 text-center">
+                <p class="text-forest-400 text-xs sm:text-sm">© 2026 Pridedínsky tábor. Všetky práva vyhradené.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Page load
+        window.addEventListener('load', () => document.body.classList.add('loaded'));
+
+        /* ───────── Data ───────── */
+        const PEOPLE = [{ "name": "Samuel Gurbaľ", "phone": "0911722302", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Silvia Rímešová", "phone": "0917937195", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Anežka Beláková", "phone": "0944426828", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Juraj Miklovič", "phone": "0944593818", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Halina Hauskrechtová", "phone": "+421945456028", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Rút Bohunická", "phone": "0904411384", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Lukáš Vittek", "phone": "0902097869", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Viola Kňažková", "phone": "0915344586", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Alžbeta Korošová", "phone": "0911758261", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Matej Zigo", "phone": "+421944609328", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Veronika Motešická", "phone": "0948937034", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Ráchel Bohunická", "phone": "0949211399", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Dominik Dugovič", "phone": "0902754434", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Kamila Poláková", "phone": "0949315324", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Natália Rímešová", "phone": "0908810057", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Martin Krajčovič", "phone": "0902057773", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Liam Gurbaľ", "phone": "0910322626", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Eliška Gašpárková", "phone": "+421907576750", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Tobiáš Rybárik", "phone": "0948609619", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Anna Kňažková", "phone": "0911717570", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Petra Motešická", "phone": "0911484120", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Ondrej Hradský", "phone": "0940598775", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Wojciech Peciar", "phone": "0911554054", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Paulína Vitteková", "phone": "0910508020", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Filip Tunega", "phone": "0911566663", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Viktória Vitteková", "phone": "0903826133", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Isabelle Fraňová", "phone": "+213557259377", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Juraj Krajčovič", "phone": "0911306402", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Ema Gurbaľová", "phone": "0944705476", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Elena Kacvinská", "phone": "0907848019", "role": "AS", "roleLabel": "Animátor skupinky" }, { "name": "Adriána Tóthová", "phone": "0950400911", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Alžbeta Roziaková", "phone": "0908587043", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Amália Ďurinová", "phone": "0950427424", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Blažej Peciar", "phone": "0910476989", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Dávid Ihász", "phone": "0904582416", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Eilish Mccauley", "phone": "0908576106", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Filip Daubner", "phone": "0944526138", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Ivan Zigo", "phone": "0944957676", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Judita Jelínková", "phone": "0948263745", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Klára Beličáková", "phone": "+421914379647", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Laura Rísová", "phone": "0951636599", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Lukáš Sládkovič", "phone": "+421940635524", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Mária Saganová", "phone": "0944798904", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Martin Haršány", "phone": "0911404277", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Noemi Bohunická", "phone": "0949722993", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Svetlana Loduhová", "phone": "0940970150", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Tobiáš Habiňák", "phone": "0940090001", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Adela Štrbíková", "phone": "0948759200", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Alžbeta Pavlová", "phone": "+421911547998", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Dominik Štrbík", "phone": "0917169910", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Dominika Motešická", "phone": "0940712262", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Elena Habiňáková", "phone": "0944474977", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Jakub Ontkoc", "phone": "+421944377258", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Kika Hajtášová", "phone": "0902090694", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Klára Huttová", "phone": "0915942750", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Kristína Borková", "phone": "0905414330", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Linda Hurajtová", "phone": "0915529535", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Lukáš Habiňák", "phone": "0940193181", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Michal Pavlik", "phone": "+421944146539", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Michal Roziak", "phone": "+421915630662", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Miška Grancová", "phone": "0948393004", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Monika Hajtášová", "phone": "+421904800263", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Peter Halásek", "phone": "+421904622478", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Sophia Halásová", "phone": "0948262580", "role": "PA", "roleLabel": "Pomocný animátor" }, { "name": "Michal Brestovanský", "phone": "0950487454", "role": "ORG", "roleLabel": "Boss" }, { "name": "Marek Brestovanský", "phone": "0904393756", "role": "ORG", "roleLabel": "Pravá ruka" }, { "name": "Emma Tunegová", "phone": "0911321131", "role": "ORG", "roleLabel": "Šéfka pomocných" }, { "name": "Filip Gašpárek", "phone": "+421917941581", "role": "ORG", "roleLabel": "Šéf pomocných" }, { "name": "Nina Mihaliková", "phone": "0918126432", "role": "ORG", "roleLabel": "Divadlo, itinerár" }, { "name": "Martina Komorná", "phone": "0944149298", "role": "ORG", "roleLabel": "Prihlasovanie, peniaze" }, { "name": "Peter Masaryk", "phone": "0904403569", "role": "ORG", "roleLabel": "Moderátor" }, { "name": "Matej Zigo", "phone": "+421944609328", "role": "ORG", "roleLabel": "Formačky" }, { "name": "Ela Zarecká", "phone": "0944331958", "role": "ORG", "roleLabel": "Zdravotníčka" }, { "name": "Sara Joy McCauley", "phone": "", "role": "ORG", "roleLabel": "Zdravotníčka" }, { "name": "Dominika Čibová", "phone": "0907453446", "role": "ORG", "roleLabel": "DJ" }, { "name": "Anna Hradská", "phone": "", "role": "ORG", "roleLabel": "Fotografka" }, { "name": "Blažej Peciar", "phone": "0910476989", "role": "ORG", "roleLabel": "Video" }, { "name": "Rút Rybáriková", "phone": "0944588004", "role": "ORG", "roleLabel": "Office" }, { "name": "Viktória Gažová", "phone": "0948937955", "role": "ORG", "roleLabel": "Bufet" }, { "name": "Samuel Kňažko", "phone": "+421911390885", "role": "ORG", "roleLabel": "Bufet" }, { "name": "Gregor Róbert Polák", "phone": "0908935915", "role": "ORG", "roleLabel": "Šofér" }];
+
+
+        const ROLE_LABELS = { AS: 'Animátori', PA: 'Pomocní animátori', ORG: 'Organizačný tím' };
+
+        /* ───────── Helpers ───────── */
+        function normalize(str) {
+            return (str || '').toString().toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        }
+        function telHref(phone) {
+            return 'tel:' + phone.replace(/\s+/g, '').replace(/^00/, '+');
+        }
+
+        /* ───────── Counts ───────── */
+        document.getElementById('count-ALL').textContent = '(' + PEOPLE.length + ')';
+        ['AS', 'PA', 'ORG'].forEach(r => {
+            document.getElementById('count-' + r).textContent = '(' + PEOPLE.filter(p => p.role === r).length + ')';
+        });
+
+        /* ───────── Render contacts ───────── */
+        let activeRole = 'ALL';
+        let query = '';
+
+        function renderContacts() {
+            const list = document.getElementById('contact-list');
+            const empty = document.getElementById('empty-state');
+            const q = normalize(query);
+
+            let filtered = PEOPLE.filter(p => {
+                const roleMatch = activeRole === 'ALL' || p.role === activeRole;
+                if (!roleMatch) return false;
+                if (!q) return true;
+                return normalize(p.name).includes(q) || normalize(p.roleLabel).includes(q) || normalize(p.phone).includes(q);
+            });
+
+            list.innerHTML = '';
+
+            if (filtered.length === 0) {
+                empty.classList.add('show');
+                return;
+            }
+            empty.classList.remove('show');
+
+            // group by role for readability, in fixed order
+            const order = ['AS', 'PA', 'ORG'];
+            order.forEach(role => {
+                const group = filtered.filter(p => p.role === role);
+                if (group.length === 0) return;
+
+                const heading = document.createElement('div');
+                heading.className = 'pt-6 first:pt-0 pb-2';
+                heading.innerHTML = `<h3 class="font-display text-sm font-semibold uppercase tracking-[0.2em] text-earth-600">${ROLE_LABELS[role]}</h3>`;
+                list.appendChild(heading);
+
+                group.forEach(p => {
+                    const row = document.createElement('div');
+                    row.className = 'contact-row flex items-center justify-between gap-3 py-3.5 px-3 -mx-3 rounded-xl border border-transparent';
+                    row.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="role-dot role-dot-${p.role}"></span>
+                        <div class="min-w-0">
+                            <p class="font-display font-semibold text-forest-900 text-base sm:text-lg truncate">${p.name}</p>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <span class="role-badge role-badge-${p.role}">${p.role}</span>
+                                <span class="text-forest-400 text-xs sm:text-sm truncate">${p.roleLabel}</span>
+                            </div>
+                        </div>
+                    </div>
+                    ${p.phone ? `
+                    <a href="${telHref(p.phone)}" class="call-btn shrink-0 flex items-center gap-2 bg-forest-100 text-forest-800 text-sm font-semibold px-3.5 py-2 rounded-full hover:text-white">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                        <span class="hidden sm:inline">${p.phone}</span>
+                        <span class="sm:hidden">Volať</span>
+                    </a>` : `<span class="text-forest-300 text-xs italic shrink-0">bez čísla</span>`}
+                `;
+                    list.appendChild(row);
+                });
+            });
+        }
+
+        /* ───────── Event wiring ───────── */
+        document.querySelectorAll('.role-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeRole = btn.dataset.role;
+                document.querySelectorAll('.role-pill').forEach(b => {
+                    b.classList.remove('active-AS', 'active-PA', 'active-ORG', 'active-ALL', 'bg-forest-900', 'border-forest-900', 'text-cream-50');
+                    b.classList.add('bg-white', 'border-forest-200', 'text-forest-700');
+                });
+                btn.classList.remove('bg-white', 'border-forest-200', 'text-forest-700');
+                btn.classList.add('active-' + activeRole);
+                renderContacts();
+            });
+        });
+
+        const searchInput = document.getElementById('search-input');
+        const searchClear = document.getElementById('search-clear');
+        searchInput.addEventListener('input', () => {
+            query = searchInput.value;
+            searchClear.classList.toggle('hidden', query.length === 0);
+            renderContacts();
+        });
+        searchClear.addEventListener('click', () => {
+            searchInput.value = '';
+            query = '';
+            searchClear.classList.add('hidden');
+            renderContacts();
+            searchInput.focus();
+        });
+
+        renderContacts();
+
+        // Scroll progress
+        window.addEventListener('scroll', () => {
+            const total = document.documentElement.scrollHeight - window.innerHeight;
+            document.getElementById('progress-bar').style.width = (window.scrollY / total * 100) + '%';
+        });
+
+        // Back to top
+        const btt = document.getElementById('back-to-top');
+        window.addEventListener('scroll', () => btt.classList.toggle('visible', window.scrollY > 400));
+        btt.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        // Nav scroll
+        const nav = document.querySelector('nav');
+        window.addEventListener('scroll', () => {
+            nav.classList.toggle('shadow-xl', window.scrollY > 50);
+            nav.classList.toggle('bg-forest-900', window.scrollY > 50);
+            nav.classList.toggle('bg-forest-800/95', window.scrollY <= 50);
+        });
+
+        // Mobile menu
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        let open = false;
+        btn.addEventListener('click', () => {
+            open = !open;
+            menu.classList.toggle('open', open);
+            btn.classList.toggle('ham-open', open);
+        });
+        menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+            open = false; menu.classList.remove('open'); btn.classList.remove('ham-open');
+        }));
+
+        // Intersection Observer
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+        }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+
+</html>
