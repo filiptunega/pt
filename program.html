@@ -891,8 +891,7 @@
                 vlaky: {
                     tam: { spoj: "Os 3012", cas1: "9:48", miesto1: "Báhoň", cas2: "10:05", miesto2: "Svätý Jur" },
                     spat: [
-                        { skupinky: "Skupinky 1–5", spoj: "Os 3023", cas: "15:51" },
-                        { skupinky: "Skupinky 6–10", spoj: "Os 3025", cas: "16:51" }
+                        { skupinky: "Všetky skupinky", spoj: "Os 3023", cas: "15:51", casPrichod: "16:09" },
                     ]
                 },
                 dolezite: "Deti s bezplatnou prepravou musia mať pri sebe <strong>ORIGINÁL kartičky na vlak</strong> — kópia ani fotka nestačí."
@@ -908,9 +907,9 @@
                 info: "Staré tričká, ktoré sa môžu natrvalo zašpiniť, sú dnes nutnosťou."
             },
             {
-                den: "Nedeľa", datum: "12.7.", stretnutie: "10:45 kostol Kaplna", ukoncenie: "16:00 (Koniec tábora)", omsa: "11:00 Kaplna", obed: "🍲 Spoločný táborový guláš", oblecenie: "Pohodové / slávnostné na záver tábora.",
+                den: "Nedeľa", datum: "12.7.", stretnutie: "10:45 kostol Kaplna", ukoncenie: "15:30 (Koniec tábora)", omsa: "11:00 Kaplna", obed: "🍲 Spoločný táborový guláš", oblecenie: "Pohodové / slávnostné na záver tábora.",
                 popis: "<strong>Veľké finále pre celé rodiny!</strong> Slávnostná svätá omša o 11:00, potom posledné bodované súťaže, vyhodnotenie, odovzdávanie cien a spoločný program. Pre všetkých bude guláš a kávička.",
-                info: "Ak máte chuť napiecť koláčik, vopred ďakujeme! Oficiálna zodpovednosť animátorov za deti končí o 16:00."
+                info: "Ak máte chuť napiecť koláčik, vopred ďakujeme! Oficiálna zodpovednosť animátorov za deti končí o 15:30."
             }
         ];
 
@@ -1007,8 +1006,9 @@
                                             <span class="train-time">${g.cas}</span>
                                             <span class="train-place">${d.vlaky.tam.miesto2}</span>
                                             <span class="train-arrow">→</span>
+                                            <span class="train-time">${g.casPrichod}</span>
                                             <span class="train-place">${d.vlaky.tam.miesto1}</span>
-                                            <span class="text-[11px] text-earth-600 font-bold ml-1.5">(${g.skupinky})</span>
+                                            <span class="text-[11px] text-forest-400 font-medium ml-1.5">(${g.skupinky})</span>
                                         </div>
                                         <span class="train-num">${g.spoj}</span>
                                     </div>`).join('')}
